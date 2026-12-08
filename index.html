@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WA Checker</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0b0d10; color: #ffffff; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 400px; }
+        h2 { text-align: center; color: #2b7fff; }
+        .input-group { display: flex; margin-bottom: 15px; }
+        select, input { padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #333; background-color: #14181d; color: white; outline: none; }
+        select { width: 35%; margin-right: 5%; }
+        input { width: 60%; }
+        button { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; background-color: #2b7fff; color: white; cursor: pointer; transition: 0.3s; }
+        button:disabled { background-color: #555; }
+        .result-card { background-color: #14181d; border: 1px solid #333; border-radius: 10px; padding: 15px; margin-top: 20px; display: none; }
+        .status-badge { font-size: 20px; font-weight: bold; text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 15px; }
+        .status-active { background-color: #1e4d2b; color: #2ecc71; border: 1px solid #2ecc71; }
+        .status-banned { background-color: #4d1e1e; color: #e74c3c; border: 1px solid #e74c3c; }
+        .status-unknown { background-color: #4d4d1e; color: #f1c40f; border: 1px solid #f1c40f; }
+        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; }
+        .detail-label { color: #888; }
+        .detail-value { font-weight: 500; text-align: right; word-break: break-all; max-width: 60%; }
+        .about-text { font-style: italic; color: #ccc; margin-top: 10px; padding: 10px; background: #1a1e24; border-radius: 5px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>WA Number Check</h2>
+        
+        <div class="input-group">
+            <select id="countryCode">
+                <option value="94">+94 LK</option>
+                <option value="91">+91 IN</option>
+                <option value="1">+1 US</option>
+                <option value="44">+44 UK</option>
+                <option value="971">+971 AE</option>
+            </select>
+            <input type="tel" id="phoneNumber" placeholder="771234567" autocomplete="off">
+        </div>
+        
+        <button id="checkBtn" onclick="checkNumber()">Check Details</button>
+
+        <div id="resultCard" class="result-card">
+            <div id="statusBadge" class="status-badge"></div>
+            <div id="details"></div>
+            <div id="aboutText" class="about-text"></div>
+            <div id="profilePicContainer" style="text-align: center; margin-top: 15px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // මෙතන ඔයාගේ Codespace ලින්ක් එක දාන්න (අගට / නැතුව)
+        const API_URL = "https://urban-train-qvxw7x6ggrvpfgp-3000.app.github.dev";
+
+        async function checkNumber() {
+            const cc = document.getElementById('countryCode').value;
+            let phone = document.getElementById('phoneNumber').value.replace(/\D/g, ''); // ඉලක්කම් විතරක් ගන්නවා
+            
+            // මුලින්ම 0 තියෙනවා නම් ඒක අයින් කරනවා (උදා: 077 -> 77)
+            if (phone.startsWith('0')) {
+                phone = phone.substring(1);
+            }
+            
+            const fullNumber = cc + phone;
+
+            if (fullNumber.length < 10 || fullNumber.length > 15) {
+                alert("කරුණාකර නිවැරදි අංකයක් ඇතුළත් කරන්න.");
+                return;
+            }
+
+            const btn = document.getElementById('checkBtn');
+            const resultCard = document.getElementById('resultCard');
+            const statusBadge = document.getElementById('statusBadge');
+            const details = document.getElementById('details');
+            const aboutText = document.getElementById('aboutText');
+            const profilePicContainer = document.getElementById('profilePicContainer');
+
+            btn.disabled = true;
+            btn.innerText = "Checking...";
+            resultCard.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_URL}/check?number=${fullNumber}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    alert("Error: " + data.error + " (සර්වර් එකේ ප්‍රශ්නයක් හෝ QR scan කරලා නැති වෙන්න පුළුවන්)");
+                    btn.disabled = false;
+                    btn.innerText = "Check Details";
+                    return;
+                }
+
+                resultCard.style.display = 'block';
+                statusBadge.className = 'status-badge';
+                
+                if (data.verdict === 'ACTIVE') {
+                    statusBadge.innerText = '✅ ACTIVE ACCOUNT';
+                    statusBadge.classList.add('status-active');
+                } else if (data.verdict === 'POSSIBLY_BANNED') {
+                    statusBadge.innerText = '❌ BANNED / NO ACCOUNT';
+                    statusBadge.classList.add('status-banned');
+                } else {
+                    statusBadge.innerText = '⚠️ UNKNOWN STATUS';
+                    statusBadge.classList.add('status-unknown');
+                }
+
+                let type = data.factors.account_type || 'UNKNOWN';
+                let reg = data.factors.registered || 'UNKNOWN';
+
+                details.innerHTML = `
+                    <div class="detail-row"><span class="detail-label">Number</span><span class="detail-value">+${data.number}</span></div>
+                    <div class="detail-row"><span class="detail-label">Registered</span><span class="detail-value">${reg}</span></div>
+                    <div class="detail-row"><span class="detail-label">Account Type</span><span class="detail-value">${type}</span></div>
+                `;
+
+                if (data.business) {
+                    details.innerHTML += `<div class="detail-row"><span class="detail-label">Biz Name</span><span class="detail-value">${data.business.description || 'N/A'}</span></div>`;
+                    if(data.business.website) details.innerHTML += `<div class="detail-row"><span class="detail-label">Website</span><span class="detail-value">${data.business.website}</span></div>`;
+                }
+
+                if (data.about) {
+                    aboutText.style.display = 'block';
+                    aboutText.innerText = `"${data.about}"`;
+                } else {
+                    aboutText.style.display = 'none';
+                }
+
+                if (data.picture) {
+                    profilePicContainer.innerHTML = `<img src="${data.picture}" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid #2b7fff;">`;
+                } else {
+                    profilePicContainer.innerHTML = '';
+                }
+
+            } catch (err) {
+                alert("Network Error! ඉන්ටර්නෙට් කනෙක්ෂන් එක බලන්න.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Check Details";
+            }
+        }
+    </script>
+</body>
+</html>
