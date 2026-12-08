@@ -3,80 +3,205 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WA Checker</title>
+    <title>WA Checker App</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0b0d10; color: #ffffff; margin: 0; padding: 20px; display: flex; justify-content: center; }
-        .container { width: 100%; max-width: 400px; }
-        h2 { text-align: center; color: #2b7fff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0b0d10; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        
+        /* Header */
+        header { padding: 15px 20px; text-align: center; border-bottom: 1px solid #1c2128; background: #14181d; }
+        header h1 { font-size: 20px; color: #2b7fff; letter-spacing: 1px; }
+
+        /* Main Content Area */
+        .content { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 80px; display: none; }
+        .content.active { display: block; }
+
+        /* Home Screen Cards */
+        .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+        .cat-card { background: #14181d; border: 1px solid #2a2f36; border-radius: 12px; padding: 20px 10px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .cat-card:hover { border-color: #2b7fff; transform: translateY(-2px); }
+        .cat-icon { font-size: 28px; margin-bottom: 10px; }
+        .cat-title { font-size: 14px; font-weight: 600; }
+        
+        /* Tool View */
+        .tool-view { display: none; }
+        .tool-view.active { display: block; }
+        .back-btn { background: #2a2f36; border: none; color: white; padding: 8px 15px; border-radius: 8px; margin-bottom: 15px; cursor: pointer; font-size: 14px; }
+        
+        /* Forms & Inputs */
         .input-group { display: flex; margin-bottom: 15px; }
         select, input { padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #333; background-color: #14181d; color: white; outline: none; }
         select { width: 35%; margin-right: 5%; }
         input { width: 60%; }
-        button { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; background-color: #2b7fff; color: white; cursor: pointer; transition: 0.3s; }
-        button:disabled { background-color: #555; }
-        .result-card { background-color: #14181d; border: 1px solid #333; border-radius: 10px; padding: 15px; margin-top: 20px; display: none; }
-        .status-badge { font-size: 20px; font-weight: bold; text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 15px; }
+        .btn { width: 100%; padding: 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; background-color: #2b7fff; color: white; cursor: pointer; }
+        .btn:disabled { background-color: #555; }
+        
+        /* Result Card */
+        .result-card { background-color: #14181d; border: 1px solid #2a2f36; border-radius: 10px; padding: 15px; margin-top: 20px; display: none; }
+        .status-badge { font-size: 18px; font-weight: bold; text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 15px; }
         .status-active { background-color: #1e4d2b; color: #2ecc71; border: 1px solid #2ecc71; }
         .status-banned { background-color: #4d1e1e; color: #e74c3c; border: 1px solid #e74c3c; }
-        .status-unknown { background-color: #4d4d1e; color: #f1c40f; border: 1px solid #f1c40f; }
-        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; }
+        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 14px; }
         .detail-label { color: #888; }
         .detail-value { font-weight: 500; text-align: right; word-break: break-all; max-width: 60%; }
-        .about-text { font-style: italic; color: #ccc; margin-top: 10px; padding: 10px; background: #1a1e24; border-radius: 5px; font-size: 14px; }
+        
+        /* Placeholder for Coming Soon */
+        .coming-soon { text-align: center; padding: 40px 20px; color: #888; }
+        .coming-soon h2 { color: #2b7fff; margin-bottom: 10px; }
+        
+        /* Bottom Navigation */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #14181d; border-top: 1px solid #1c2128; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
+        .nav-item { text-align: center; color: #666; font-size: 12px; cursor: pointer; padding: 5px 20px; }
+        .nav-item.active { color: #2b7fff; }
+        .nav-icon { font-size: 20px; margin-bottom: 4px; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h2>WA Number Check</h2>
-        
-        <div class="input-group">
-            <select id="countryCode">
-                <option value="94">+94 LK</option>
-                <option value="91">+91 IN</option>
-                <option value="1">+1 US</option>
-                <option value="44">+44 UK</option>
-                <option value="971">+971 AE</option>
-            </select>
-            <input type="tel" id="phoneNumber" placeholder="771234567" autocomplete="off">
-        </div>
-        
-        <button id="checkBtn" onclick="checkNumber()">Check Details</button>
 
-        <div id="resultCard" class="result-card">
-            <div id="statusBadge" class="status-badge"></div>
-            <div id="details"></div>
-            <div id="aboutText" class="about-text"></div>
-            <div id="profilePicContainer" style="text-align: center; margin-top: 15px;"></div>
+    <header>
+        <h1>WA Checker</h1>
+    </header>
+
+    <!-- Main Content -->
+    <div class="content active" id="homeContent">
+        
+        <!-- Category Grid -->
+        <div id="categoryGrid">
+            <h3 style="margin-bottom: 15px; color: #aaa;">Select a Category</h3>
+            <div class="category-grid">
+                <div class="cat-card" onclick="openTool('profile')">
+                    <div class="cat-icon">📱</div>
+                    <div class="cat-title">Profile Status</div>
+                </div>
+                <div class="cat-card" onclick="openTool('location')">
+                    <div class="cat-icon">📍</div>
+                    <div class="cat-title">Location Tracker</div>
+                </div>
+                <div class="cat-card" onclick="openTool('dp')">
+                    <div class="cat-icon">📥</div>
+                    <div class="cat-title">Download DP</div>
+                </div>
+                <div class="cat-card" onclick="openTool('carrier')">
+                    <div class="cat-icon">📶</div>
+                    <div class="cat-title">Carrier Check</div>
+                </div>
+                <div class="cat-card" onclick="openTool('report')" style="grid-column: span 2;">
+                    <div class="cat-icon">🚨</div>
+                    <div class="cat-title">Report Target</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tool Views -->
+        <div id="tool-profile" class="tool-view">
+            <button class="back-btn" onclick="closeTool()">← Back</button>
+            <div class="input-group">
+                <select id="cc">
+                    <option value="94">+94 LK</option>
+                    <option value="91">+91 IN</option>
+                    <option value="1">+1 US</option>
+                </select>
+                <input type="tel" id="phoneNumber" placeholder="771234567">
+            </div>
+            <button id="checkBtn" class="btn" onclick="checkProfile()">Check Profile</button>
+            
+            <div id="resultCard" class="result-card">
+                <div id="statusBadge" class="status-badge"></div>
+                <div id="details"></div>
+            </div>
+        </div>
+
+        <div id="tool-location" class="tool-view">
+            <button class="back-btn" onclick="closeTool()">← Back</button>
+            <div class="coming-soon">
+                <h2>Coming Soon!</h2>
+                <p>Location Tracker is under development.</p>
+            </div>
+        </div>
+
+        <div id="tool-dp" class="tool-view">
+            <button class="back-btn" onclick="closeTool()">← Back</button>
+            <div class="coming-soon">
+                <h2>Coming Soon!</h2>
+                <p>Profile Picture Downloader is under development.</p>
+            </div>
+        </div>
+
+        <div id="tool-carrier" class="tool-view">
+            <button class="back-btn" onclick="closeTool()">← Back</button>
+            <div class="coming-soon">
+                <h2>Coming Soon!</h2>
+                <p>Carrier Checker is under development.</p>
+            </div>
+        </div>
+
+        <div id="tool-report" class="tool-view">
+            <button class="back-btn" onclick="closeTool()">← Back</button>
+            <div class="coming-soon">
+                <h2>Coming Soon!</h2>
+                <p>Report Target feature is under development.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Community Tab -->
+    <div class="content" id="communityContent">
+        <div class="coming-soon" style="margin-top: 50px;">
+            <div class="cat-icon" style="font-size: 50px;">💬</div>
+            <h2 style="margin-top: 15px;">Community Chat</h2>
+            <p>Chat with other users.<br>This feature is coming soon!</p>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+            <div class="nav-icon">🏠</div>
+            Home
+        </div>
+        <div class="nav-item" id="nav-community" onclick="switchTab('community')">
+            <div class="nav-icon">👥</div>
+            Community
         </div>
     </div>
 
     <script>
-        // මෙතන ඔයාගේ Codespace ලින්ක් එක දාන්න (අගට / නැතුව)
+        // API URL (ඔයාගේ Codespace ලින්ක් එක මෙතනට දාන්න)
         const API_URL = "https://urban-train-qvxw7x6ggrvpfgp-3000.app.github.dev";
 
-        async function checkNumber() {
-            const cc = document.getElementById('countryCode').value;
-            let phone = document.getElementById('phoneNumber').value.replace(/\D/g, ''); // ඉලක්කම් විතරක් ගන්නවා
+        // Tab Switching Logic
+        function switchTab(tab) {
+            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             
-            // මුලින්ම 0 තියෙනවා නම් ඒක අයින් කරනවා (උදා: 077 -> 77)
-            if (phone.startsWith('0')) {
-                phone = phone.substring(1);
-            }
-            
+            document.getElementById(tab + 'Content').classList.add('active');
+            document.getElementById('nav-' + tab).classList.add('active');
+        }
+
+        // Tool Opening Logic
+        function openTool(tool) {
+            document.getElementById('categoryGrid').style.display = 'none';
+            document.querySelectorAll('.tool-view').forEach(el => el.classList.remove('active'));
+            document.getElementById('tool-' + tool).classList.add('active');
+        }
+
+        function closeTool() {
+            document.querySelectorAll('.tool-view').forEach(el => el.classList.remove('active'));
+            document.getElementById('categoryGrid').style.display = 'block';
+        }
+
+        // Profile Check Logic (Existing Backend)
+        async function checkProfile() {
+            const cc = document.getElementById('cc').value;
+            let phone = document.getElementById('phoneNumber').value.replace(/\D/g, '');
+            if (phone.startsWith('0')) phone = phone.substring(1);
             const fullNumber = cc + phone;
 
-            if (fullNumber.length < 10 || fullNumber.length > 15) {
-                alert("කරුණාකර නිවැරදි අංකයක් ඇතුළත් කරන්න.");
-                return;
-            }
+            if (fullNumber.length < 10) return alert("කරුණාකර නිවැරදි අංකයක් ඇතුළත් කරන්න.");
 
             const btn = document.getElementById('checkBtn');
             const resultCard = document.getElementById('resultCard');
-            const statusBadge = document.getElementById('statusBadge');
-            const details = document.getElementById('details');
-            const aboutText = document.getElementById('aboutText');
-            const profilePicContainer = document.getElementById('profilePicContainer');
-
+            
             btn.disabled = true;
             btn.innerText = "Checking...";
             resultCard.style.display = 'none';
@@ -86,58 +211,42 @@
                 const data = await response.json();
 
                 if (data.error) {
-                    alert("Error: " + data.error + " (සර්වර් එකේ ප්‍රශ්නයක් හෝ QR scan කරලා නැති වෙන්න පුළුවන්)");
+                    alert("Error: " + data.error);
                     btn.disabled = false;
-                    btn.innerText = "Check Details";
+                    btn.innerText = "Check Profile";
                     return;
                 }
 
                 resultCard.style.display = 'block';
-                statusBadge.className = 'status-badge';
+                const badge = document.getElementById('statusBadge');
+                const details = document.getElementById('details');
                 
                 if (data.verdict === 'ACTIVE') {
-                    statusBadge.innerText = '✅ ACTIVE ACCOUNT';
-                    statusBadge.classList.add('status-active');
-                } else if (data.verdict === 'POSSIBLY_BANNED') {
-                    statusBadge.innerText = '❌ BANNED / NO ACCOUNT';
-                    statusBadge.classList.add('status-banned');
+                    badge.innerText = '✅ ACTIVE ACCOUNT'; badge.className = 'status-badge status-active';
                 } else {
-                    statusBadge.innerText = '⚠️ UNKNOWN STATUS';
-                    statusBadge.classList.add('status-unknown');
+                    badge.innerText = '❌ BANNED / NO ACCOUNT'; badge.className = 'status-badge status-banned';
                 }
 
-                let type = data.factors.account_type || 'UNKNOWN';
-                let reg = data.factors.registered || 'UNKNOWN';
-
-                details.innerHTML = `
+                let html = `
                     <div class="detail-row"><span class="detail-label">Number</span><span class="detail-value">+${data.number}</span></div>
-                    <div class="detail-row"><span class="detail-label">Registered</span><span class="detail-value">${reg}</span></div>
-                    <div class="detail-row"><span class="detail-label">Account Type</span><span class="detail-value">${type}</span></div>
+                    <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">${data.factors.account_type}</span></div>
                 `;
 
-                if (data.business) {
-                    details.innerHTML += `<div class="detail-row"><span class="detail-label">Biz Name</span><span class="detail-value">${data.business.description || 'N/A'}</span></div>`;
-                    if(data.business.website) details.innerHTML += `<div class="detail-row"><span class="detail-label">Website</span><span class="detail-value">${data.business.website}</span></div>`;
-                }
-
                 if (data.about) {
-                    aboutText.style.display = 'block';
-                    aboutText.innerText = `"${data.about}"`;
-                } else {
-                    aboutText.style.display = 'none';
+                    html += `<div class="detail-row"><span class="detail-label">About</span><span class="detail-value">${data.about}</span></div>`;
                 }
 
                 if (data.picture) {
-                    profilePicContainer.innerHTML = `<img src="${data.picture}" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid #2b7fff;">`;
-                } else {
-                    profilePicContainer.innerHTML = '';
+                    html += `<div style="text-align:center; margin-top: 15px;"><img src="${data.picture}" style="width: 80px; height: 80px; border-radius: 50%; border: 2px solid #2b7fff; object-fit: cover;"></div>`;
                 }
 
+                details.innerHTML = html;
+
             } catch (err) {
-                alert("Network Error! ඉන්ටර්නෙට් කනෙක්ෂන් එක බලන්න.");
+                alert("Network Error! Codespace එක වැඩ කරනවාද බලන්න.");
             } finally {
                 btn.disabled = false;
-                btn.innerText = "Check Details";
+                btn.innerText = "Check Profile";
             }
         }
     </script>
