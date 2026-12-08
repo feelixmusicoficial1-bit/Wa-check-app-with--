@@ -15,209 +15,80 @@
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
         
-        body { 
-            background-color: #000; 
-            color: #fff; 
-            height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
-            overflow: hidden; 
-        }
+        body { background-color: #000; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-        /* Background Video & Overlay - අඳුර අඩු කළා */
-        #bgVideo { 
-            position: fixed; 
-            top: 0; left: 0; 
-            width: 100%; height: 100%; 
-            object-fit: cover; 
-            z-index: -2; 
-        }
-        .video-overlay {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.7));
-            z-index: -1;
-        }
+        /* Background Video */
+        #bgVideo { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+        .video-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.7)); z-index: -1; }
 
-        /* Splash Screen (Tap to Enter) */
-        #splash { 
-            position: fixed; 
-            top: 0; left: 0; 
-            width: 100%; height: 100%; 
-            background: rgba(0, 0, 0, 0.2); 
-            backdrop-filter: blur(5px); 
-            -webkit-backdrop-filter: blur(5px);
-            display: flex; 
-            flex-direction: column; 
-            justify-content: center; 
-            align-items: center; 
-            z-index: 999; 
-            transition: opacity 0.6s ease; 
-        }
+        /* Splash & Login Screens */
+        #splash, #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 999; transition: opacity 0.5s ease; }
+        #splash { background: rgba(0, 0, 0, 0.2); }
+        #loginScreen { background: rgba(0,0,0,0.4); display: none; opacity: 0; }
         
-        .enter-btn { 
-            padding: 16px 48px; 
-            font-size: 18px; 
-            font-weight: 600; 
-            color: #fff; 
-            background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
-            border: 1px solid rgba(255, 255, 255, 0.3); 
-            border-radius: 50px; 
-            backdrop-filter: blur(20px); 
-            -webkit-backdrop-filter: blur(20px);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-            cursor: pointer; 
-            animation: pulse 2s infinite; 
-            letter-spacing: 1px;
-            transition: 0.3s;
-        }
-        .enter-btn:active { transform: scale(0.95); }
+        .enter-btn { padding: 16px 48px; font-size: 18px; font-weight: 600; color: #fff; background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05)); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); cursor: pointer; animation: pulse 2s infinite; letter-spacing: 1px; }
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255, 0.2); } 70% { transform: scale(1.02); box-shadow: 0 0 0 15px rgba(255,255,255,0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
         
-        @keyframes pulse { 
-            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255, 0.2); } 
-            70% { transform: scale(1.02); box-shadow: 0 0 0 15px rgba(255,255,255,0); } 
-            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); } 
-        }
-
-        /* Login Screen (Premium Animation) */
-        #loginScreen {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.4);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            display: none; /* Initially hidden */
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 998;
-            opacity: 0;
-            transition: opacity 0.5s ease;
-        }
-        
-        .login-box {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            border-radius: 30px;
-            padding: 40px 30px;
-            text-align: center;
-            width: 85%;
-            max-width: 350px;
-            box-shadow: var(--glass-shadow);
-            transform: translateY(20px);
-            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .login-box h2 { font-size: 22px; margin-bottom: 25px; font-weight: 700; letter-spacing: 0.5px; }
-        
-        .password-input {
-            width: 100%;
-            padding: 16px;
-            background: rgba(0,0,0,0.4);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 15px;
-            color: #fff;
-            font-size: 18px;
-            text-align: center;
-            letter-spacing: 3px;
-            outline: none;
-            margin-bottom: 20px;
-            transition: 0.3s;
-        }
+        .login-box { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 30px; padding: 40px 30px; text-align: center; width: 85%; max-width: 350px; box-shadow: var(--glass-shadow); transform: translateY(20px); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .login-box h2 { font-size: 22px; margin-bottom: 25px; font-weight: 700; }
+        .password-input { width: 100%; padding: 16px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); border-radius: 15px; color: #fff; font-size: 18px; text-align: center; letter-spacing: 3px; outline: none; margin-bottom: 20px; }
         .password-input:focus { border-color: var(--accent); box-shadow: 0 0 15px rgba(59,130,246,0.3); }
+        .login-btn { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; border: none; border-radius: 15px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(37, 99, 235, 0.9)); color: white; cursor: pointer; }
         
-        .login-btn {
-            width: 100%;
-            padding: 16px;
-            font-size: 16px;
-            font-weight: 600;
-            border: none;
-            border-radius: 15px;
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(37, 99, 235, 0.9));
-            color: white;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-            transition: 0.3s;
-        }
-        .login-btn:active { transform: scale(0.98); }
-
-        /* Animations for Login */
         .login-screen-active { opacity: 1 !important; }
         .login-box-active { transform: translateY(0); }
-        
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
-            20%, 40%, 60%, 80% { transform: translateX(8px); }
-        }
-        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; border-color: #ef4444 !important; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); } 20%, 40%, 60%, 80% { transform: translateX(8px); } }
+        .shake { animation: shake 0.5s both; border-color: #ef4444 !important; }
 
         /* App UI */
         .app-container { display: none; height: 100%; flex-direction: column; position: relative; z-index: 1; }
         .app-container.show { display: flex; animation: fadeIn 0.6s ease; }
-
         header { padding: 20px; text-align: center; }
-        header h1 { font-size: 26px; font-weight: 700; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); letter-spacing: 0.5px; }
-
+        header h1 { font-size: 26px; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
         .content { flex: 1; overflow-y: auto; padding: 15px; display: none; padding-bottom: 100px; }
         .content.active { display: block; animation: fadeIn 0.4s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Premium Glass Category Cards */
+        /* Glass Cards & Buttons */
         .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
-        .cat-card { 
-            background: var(--glass-bg); 
-            border: 1px solid var(--glass-border); 
-            border-radius: 24px; 
-            padding: 25px 15px; 
-            text-align: center; 
-            cursor: pointer; 
-            backdrop-filter: blur(16px); 
-            -webkit-backdrop-filter: blur(16px); 
-            box-shadow: var(--glass-shadow); 
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-        }
+        .cat-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 25px 15px; text-align: center; cursor: pointer; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--glass-shadow); transition: all 0.3s; }
         .cat-card:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.15); }
         .cat-icon { width: 48px; height: 48px; margin: 0 auto 12px auto; display: flex; justify-content: center; align-items: center; }
         .cat-icon svg { width: 100%; height: 100%; fill: url(#gradient); stroke: #fff; stroke-width: 1.5; }
-        .cat-title { font-size: 15px; font-weight: 600; color: #fff; letter-spacing: 0.3px; }
+        .cat-title { font-size: 15px; font-weight: 600; }
 
-        /* Premium Tool Views */
-        .tool-view { display: none; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 28px; padding: 25px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+        .tool-view { display: none; background: var(--glass-bg); backdrop-filter: blur(20px); border-radius: 28px; padding: 25px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
         .tool-view.active { display: block; animation: fadeIn 0.3s ease; }
+        .back-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 50px; margin-bottom: 20px; cursor: pointer; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; width: max-content; }
         
-        .back-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 50px; margin-bottom: 20px; cursor: pointer; font-size: 14px; font-weight: 500; backdrop-filter: blur(10px); display: flex; align-items: center; gap: 8px; width: max-content; }
-        
-        /* Premium Input Fields */
-        .input-wrapper { display: flex; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 5px; margin-bottom: 20px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2); transition: border 0.3s ease; }
-        .input-wrapper:focus-within { border-color: rgba(59, 130, 246, 0.5); box-shadow: 0 0 15px rgba(59, 130, 246, 0.2); }
-        
+        /* Inputs */
+        .input-wrapper { display: flex; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 5px; margin-bottom: 20px; }
+        .input-wrapper:focus-within { border-color: var(--accent); box-shadow: 0 0 15px rgba(59, 130, 246, 0.2); }
         select, input[type="tel"] { padding: 14px; font-size: 16px; border-radius: 15px; border: none; background: transparent; color: white; outline: none; font-weight: 500; }
-        select { width: 35%; border-right: 1px solid rgba(255,255,255,0.1); -webkit-appearance: none; appearance: none; text-align: center; }
+        select { width: 35%; border-right: 1px solid rgba(255,255,255,0.1); -webkit-appearance: none; text-align: center; }
         input[type="tel"] { width: 65%; }
         
-        .btn-premium { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.8), rgba(37, 99, 235, 0.8)); color: white; cursor: pointer; backdrop-filter: blur(10px); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); transition: all 0.2s; }
-        .btn-premium:active { transform: scale(0.98); box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3); }
-        .btn-premium:disabled { background: rgba(255,255,255,0.1); box-shadow: none; border-color: transparent; color: #888; }
+        .btn-premium { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.8), rgba(37, 99, 235, 0.8)); color: white; cursor: pointer; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); transition: 0.2s; }
+        .btn-premium:active { transform: scale(0.98); }
+        .btn-premium:disabled { background: rgba(255,255,255,0.1); box-shadow: none; color: #888; }
 
-        /* Result Card */
+        /* Result Card & Details */
         .result-card { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 20px; margin-top: 20px; display: none; animation: fadeIn 0.4s ease; }
-        .status-badge { font-size: 18px; font-weight: 700; text-align: center; padding: 12px; border-radius: 15px; margin-bottom: 15px; letter-spacing: 0.5px; }
-        .status-active { background-color: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.5); box-shadow: 0 0 15px rgba(46, 204, 113, 0.2); }
-        .status-banned { background-color: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.5); box-shadow: 0 0 15px rgba(231, 76, 60, 0.2); }
+        .status-badge { font-size: 18px; font-weight: 700; text-align: center; padding: 12px; border-radius: 15px; margin-bottom: 15px; }
+        .status-active { background-color: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.5); }
+        .status-banned { background-color: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.5); }
         .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; }
         .detail-row:last-child { border-bottom: none; }
         .detail-label { color: #aaa; font-weight: 500; }
         .detail-value { font-weight: 600; text-align: right; word-break: break-all; max-width: 65%; color: #fff; }
+        .detail-value a { color: var(--accent); text-decoration: none; }
         
         .coming-soon { text-align: center; padding: 40px 20px; color: #ccc; }
         .coming-soon h2 { color: var(--accent); margin-bottom: 10px; font-weight: 700; }
 
         /* Bottom Nav */
-        .bottom-nav { width: calc(100% - 30px); background: rgba(25, 30, 35, 0.6); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; position: absolute; bottom: 15px; left: 15px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .nav-item { text-align: center; color: rgba(255,255,255,0.5); font-size: 12px; font-weight: 600; cursor: pointer; padding: 5px 25px; transition: 0.3s; }
+        .bottom-nav { width: calc(100% - 30px); background: rgba(25, 30, 35, 0.6); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; position: absolute; bottom: 15px; left: 15px; border-radius: 25px; }
+        .nav-item { text-align: center; color: rgba(255,255,255,0.5); font-size: 12px; font-weight: 600; cursor: pointer; padding: 5px 25px; }
         .nav-item.active { color: #fff; }
         .nav-item.active .nav-icon svg { stroke: var(--accent); fill: rgba(59, 130, 246, 0.2); }
         .nav-icon { width: 24px; height: 24px; margin: 0 auto 4px auto; }
@@ -226,7 +97,6 @@
 </head>
 <body>
 
-    <!-- SVG Gradients -->
     <svg width="0" height="0" style="position:absolute;">
         <defs>
             <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -236,22 +106,17 @@
         </defs>
     </svg>
 
-    <!-- Background Video (Overlay එක අඩු කරලා තියෙනවා) -->
     <video id="bgVideo" src="https://github.com/feelixmusicoficial1-bit/Wa-check-app-with--/releases/download/V1/bg.mp4" loop playsinline></video>
     <div class="video-overlay"></div>
 
-    <!-- Splash Screen -->
     <div id="splash">
         <div style="margin-bottom: 20px;">
-            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="url(#gradient)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="url(#gradient)" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </div>
-        <h1 style="color: white; margin-bottom: 30px; font-size: 28px; font-weight: 700; text-shadow: 0 4px 15px rgba(0,0,0,0.8);">WA Checker</h1>
+        <h1 style="color: white; margin-bottom: 30px; font-size: 28px; font-weight: 700;">WA Checker</h1>
         <button class="enter-btn" id="enterBtn">Tap to Enter</button>
     </div>
 
-    <!-- Login Screen (Password) -->
     <div id="loginScreen">
         <div class="login-box" id="loginBox">
             <h2>Enter Password</h2>
@@ -260,55 +125,38 @@
         </div>
     </div>
 
-    <!-- Main App -->
     <div class="app-container" id="appContainer">
-        <header>
-            <h1>Categories</h1>
-        </header>
+        <header><h1>Categories</h1></header>
 
         <div class="content active" id="homeContent">
-            
             <div id="categoryGrid">
                 <div class="category-grid">
                     <div class="cat-card" onclick="openTool('profile')">
-                        <div class="cat-icon">
-                            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        </div>
+                        <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
                         <div class="cat-title">Profile Status</div>
                     </div>
                     <div class="cat-card" onclick="openTool('location')">
-                        <div class="cat-icon">
-                            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        </div>
+                        <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
                         <div class="cat-title">Location</div>
                     </div>
                     <div class="cat-card" onclick="openTool('dp')">
-                        <div class="cat-icon">
-                            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        </div>
+                        <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
                         <div class="cat-title">Download DP</div>
                     </div>
                     <div class="cat-card" onclick="openTool('carrier')">
-                        <div class="cat-icon">
-                            <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
-                        </div>
+                        <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div>
                         <div class="cat-title">Carrier Check</div>
                     </div>
                     <div class="cat-card" onclick="openTool('report')" style="grid-column: span 2;">
-                        <div class="cat-icon" style="width: 40px; height: 40px;">
-                            <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                        </div>
+                        <div class="cat-icon" style="width: 40px; height: 40px;"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
                         <div class="cat-title">Report Target</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Tool Views -->
+            <!-- UPDATED: Category 1 Profile View -->
             <div id="tool-profile" class="tool-view">
-                <button class="back-btn" onclick="closeTool()">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> 
-                    Back
-                </button>
+                <button class="back-btn" onclick="closeTool()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back</button>
                 
                 <div class="input-wrapper">
                     <select id="cc">
@@ -324,44 +172,35 @@
                 <div id="resultCard" class="result-card">
                     <div id="statusBadge" class="status-badge"></div>
                     <div id="details"></div>
+                    <button id="copyBtn" class="btn-premium" style="display:none; margin-top: 15px; background: rgba(255,255,255,0.1); font-size: 14px;" onclick="copyDetails()">📋 Copy Details</button>
                 </div>
             </div>
 
-            <div id="tool-location" class="tool-view"><button class="back-btn" onclick="closeTool()">Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>Location feature is under development.</p></div></div>
-            <div id="tool-dp" class="tool-view"><button class="back-btn" onclick="closeTool()">Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>DP Downloader is under development.</p></div></div>
-            <div id="tool-carrier" class="tool-view"><button class="back-btn" onclick="closeTool()">Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>Carrier Checker is under development.</p></div></div>
-            <div id="tool-report" class="tool-view"><button class="back-btn" onclick="closeTool()">Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>Report feature is under development.</p></div></div>
+            <div id="tool-location" class="tool-view"><button class="back-btn" onclick="closeTool()">Back</button><div class="coming-soon"><h2>Coming Soon!</h2></div></div>
+            <div id="tool-dp" class="tool-view"><button class="back-btn" onclick="closeTool()">Back</button><div class="coming-soon"><h2>Coming Soon!</h2></div></div>
+            <div id="tool-carrier" class="tool-view"><button class="back-btn" onclick="closeTool()">Back</button><div class="coming-soon"><h2>Coming Soon!</h2></div></div>
+            <div id="tool-report" class="tool-view"><button class="back-btn" onclick="closeTool()">Back</button><div class="coming-soon"><h2>Coming Soon!</h2></div></div>
         </div>
 
         <div class="content" id="communityContent">
             <div class="coming-soon" style="margin-top: 60px;">
-                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.5" style="margin-bottom: 15px;">
-                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                </svg>
-                <h2 style="margin-top: 15px;">Community Chat</h2>
-                <p>Chat with other users.<br>This feature is coming soon!</p>
+                <h2 style="margin-top: 15px;">Community Chat</h2><p>Coming soon!</p>
             </div>
         </div>
 
-        <!-- Bottom Nav -->
         <div class="bottom-nav">
             <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                </div>
-                Home
+                <div class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>Home
             </div>
             <div class="nav-item" id="nav-community" onclick="switchTab('community')">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-                Community
+                <div class="nav-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>Community
             </div>
         </div>
     </div>
 
     <script>
         const API_URL = "https://urban-train-qvxw7x6ggrvpfgp-3000.app.github.dev";
+        let currentProfileData = null;
 
         const video = document.getElementById('bgVideo');
         const splash = document.getElementById('splash');
@@ -370,68 +209,43 @@
         const appContainer = document.getElementById('appContainer');
         const passwordInput = document.getElementById('passwordInput');
 
-        // 1. Tap to Enter -> පසුව Video එක play වෙලා Login Screen එක එනවා
         document.getElementById('enterBtn').addEventListener('click', () => {
-            video.muted = false; 
-            video.play().catch(e => console.log("Play error:", e));
-            
+            video.muted = false; video.play().catch(e => {});
             splash.style.opacity = '0';
             setTimeout(() => {
                 splash.style.display = 'none';
-                
-                // Login Screen එක පෙන්නනවා
                 loginScreen.style.display = 'flex';
-                // පොඩි delay එකකින් animation එක එන්න හදනවා
                 setTimeout(() => {
                     loginScreen.classList.add('login-screen-active');
                     loginBox.classList.add('login-box-active');
-                    passwordInput.focus(); // Keyboard එක එන්න
+                    passwordInput.focus();
                 }, 50);
-                
             }, 600);
         });
 
-        // 2. Password Check Logic
         document.getElementById('loginBtn').addEventListener('click', checkPassword);
-        passwordInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') checkPassword();
-        });
+        passwordInput.addEventListener('keypress', function(e) { if (e.key === 'Enter') checkPassword(); });
 
         function checkPassword() {
             const pass = passwordInput.value.trim().toUpperCase();
-            
             if (pass === 'MN-ON-TOP') {
-                // Password එක හරි නම් App එකට යනවා
-                loginBox.style.transform = 'scale(1.1)';
-                loginBox.style.opacity = '0';
-                loginScreen.style.opacity = '0';
-                
-                setTimeout(() => {
-                    loginScreen.style.display = 'none';
-                    appContainer.classList.add('show');
-                }, 400);
+                loginBox.style.transform = 'scale(1.1)'; loginBox.style.opacity = '0'; loginScreen.style.opacity = '0';
+                setTimeout(() => { loginScreen.style.display = 'none'; appContainer.classList.add('show'); }, 400);
             } else {
-                // Password එක වැරදි නම් Shake වෙනවා
                 passwordInput.classList.add('shake');
-                setTimeout(() => {
-                    passwordInput.classList.remove('shake');
-                }, 500);
-                passwordInput.value = ''; // Input එක හිස් කරනවා
+                setTimeout(() => { passwordInput.classList.remove('shake'); }, 500);
+                passwordInput.value = '';
             }
         }
 
-        // Tab Switching
         function switchTab(tab) {
             document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            
             document.getElementById(tab + 'Content').classList.add('active');
             document.getElementById('nav-' + tab).classList.add('active');
-            
             if(tab === 'home') closeTool();
         }
 
-        // Tool Logic
         function openTool(tool) {
             document.getElementById('categoryGrid').style.display = 'none';
             document.querySelectorAll('.tool-view').forEach(el => el.classList.remove('active'));
@@ -441,9 +255,10 @@
         function closeTool() {
             document.querySelectorAll('.tool-view').forEach(el => el.classList.remove('active'));
             document.getElementById('categoryGrid').style.display = 'grid';
+            document.getElementById('resultCard').style.display = 'none'; // Reset result
         }
 
-        // Check Profile (Backend call)
+        // --- UPDATED PROFILE LOGIC ---
         async function checkProfile() {
             const cc = document.getElementById('cc').value;
             let phone = document.getElementById('phoneNumber').value.replace(/\D/g, '');
@@ -454,23 +269,23 @@
 
             const btn = document.getElementById('checkBtn');
             const resultCard = document.getElementById('resultCard');
+            const copyBtn = document.getElementById('copyBtn');
             
-            btn.disabled = true;
-            btn.innerText = "Checking...";
-            resultCard.style.display = 'none';
+            btn.disabled = true; btn.innerText = "Checking..."; resultCard.style.display = 'none'; copyBtn.style.display = 'none';
 
             try {
                 const response = await fetch(`${API_URL}/check?number=${fullNumber}`);
                 const data = await response.json();
 
                 if (data.error) {
-                    alert("Error: " + data.error);
-                    btn.disabled = false;
-                    btn.innerText = "Check Profile";
-                    return;
+                    alert("Backend එකෙන් වැඩ කරන්නේ නෑ. Codespace එක On ද කියලා බලන්න.");
+                    btn.disabled = false; btn.innerText = "Check Profile"; return;
                 }
 
+                currentProfileData = data;
                 resultCard.style.display = 'block';
+                copyBtn.style.display = 'block';
+                
                 const badge = document.getElementById('statusBadge');
                 const details = document.getElementById('details');
                 
@@ -480,17 +295,34 @@
                     badge.innerText = '❌ BANNED / NO ACCOUNT'; badge.className = 'status-badge status-banned';
                 }
 
+                // විස්තර ටික ලස්සනට හදමු
                 let html = `
                     <div class="detail-row"><span class="detail-label">Number</span><span class="detail-value">+${data.number}</span></div>
-                    <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">${data.factors.account_type}</span></div>
+                    <div class="detail-row"><span class="detail-label">Account Type</span><span class="detail-value">${data.factors.account_type}</span></div>
                 `;
 
                 if (data.about) {
-                    html += `<div class="detail-row"><span class="detail-label">About</span><span class="detail-value">${data.about}</span></div>`;
+                    html += `<div class="detail-row"><span class="detail-label">About</span><span class="detail-value" style="color:#2ecc71;">${data.about}</span></div>`;
+                }
+
+                // Business විස්තර ටික (අලුතින් එකතු කළා)
+                if (data.business) {
+                    if (data.business.description) {
+                        html += `<div class="detail-row"><span class="detail-label">Business Name</span><span class="detail-value">${data.business.description}</span></div>`;
+                    }
+                    if (data.business.category) {
+                        html += `<div class="detail-row"><span class="detail-label">Category</span><span class="detail-value">${data.business.category}</span></div>`;
+                    }
+                    if (data.business.website) {
+                        html += `<div class="detail-row"><span class="detail-label">Website</span><span class="detail-value"><a href="${data.business.website}" target="_blank">${data.business.website}</a></span></div>`;
+                    }
+                    if (data.business.email) {
+                        html += `<div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">${data.business.email}</span></div>`;
+                    }
                 }
 
                 if (data.picture) {
-                    html += `<div style="text-align:center; margin-top: 20px;"><img src="${data.picture}" style="width: 90px; height: 90px; border-radius: 50%; border: 3px solid rgba(59, 130, 246, 0.5); object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.3);"></div>`;
+                    html += `<div style="text-align:center; margin-top: 20px;"><img src="${data.picture}" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid rgba(59, 130, 246, 0.5); object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.3);"></div>`;
                 }
 
                 details.innerHTML = html;
@@ -498,9 +330,25 @@
             } catch (err) {
                 alert("Network Error! Codespace එක වැඩ කරනවාද බලන්න.");
             } finally {
-                btn.disabled = false;
-                btn.innerText = "Check Profile";
+                btn.disabled = false; btn.innerText = "Check Profile";
             }
+        }
+
+        // විස්තර Copy කරන Function එක
+        function copyDetails() {
+            if (!currentProfileData) return;
+            let text = `WA Check Result\n`;
+            text += `Number: +${currentProfileData.number}\n`;
+            text += `Status: ${currentProfileData.verdict}\n`;
+            text += `Type: ${currentProfileData.factors.account_type}\n`;
+            if (currentProfileData.about) text += `About: ${currentProfileData.about}\n`;
+            if (currentProfileData.business?.description) text += `Business: ${currentProfileData.business.description}\n`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const copyBtn = document.getElementById('copyBtn');
+                copyBtn.innerText = "✅ Copied!";
+                setTimeout(() => { copyBtn.innerText = "📋 Copy Details"; }, 2000);
+            });
         }
     </script>
 </body>
