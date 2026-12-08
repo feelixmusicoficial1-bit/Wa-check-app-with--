@@ -6,41 +6,33 @@
     <title>WA Checker Premium</title>
     <style>
         :root {
-            --glass-bg: rgba(20, 25, 30, 0.4);
+            --glass-bg: rgba(20, 25, 30, 0.5);
             --glass-border: rgba(255, 255, 255, 0.15);
             --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
             --accent: #3b82f6;
-            --accent-hover: #2563eb;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
-        
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background-color: #000; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-        /* Background Video */
         #bgVideo { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-        .video-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.7)); z-index: -1; }
+        .video-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.8)); z-index: -1; }
 
-        /* Splash & Login Screens */
-        #splash, #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 999; transition: opacity 0.5s ease; }
+        #splash, #loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(10px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 999; transition: opacity 0.5s ease; }
         #splash { background: rgba(0, 0, 0, 0.2); }
-        #loginScreen { background: rgba(0,0,0,0.4); display: none; opacity: 0; }
+        #loginScreen { background: rgba(0,0,0,0.5); display: none; opacity: 0; }
         
-        .enter-btn { padding: 16px 48px; font-size: 18px; font-weight: 600; color: #fff; background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05)); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); cursor: pointer; animation: pulse 2s infinite; letter-spacing: 1px; }
-        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255, 0.2); } 70% { transform: scale(1.02); box-shadow: 0 0 0 15px rgba(255,255,255,0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+        .enter-btn { padding: 16px 48px; font-size: 18px; font-weight: 600; color: #fff; background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05)); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50px; backdrop-filter: blur(20px); cursor: pointer; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 70% { transform: scale(1.05); } 100% { transform: scale(1); } }
         
-        .login-box { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 30px; padding: 40px 30px; text-align: center; width: 85%; max-width: 350px; box-shadow: var(--glass-shadow); transform: translateY(20px); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .login-box { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 30px; padding: 40px 30px; text-align: center; width: 85%; max-width: 350px; transform: translateY(20px); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         .login-box h2 { font-size: 22px; margin-bottom: 25px; font-weight: 700; }
         .password-input { width: 100%; padding: 16px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); border-radius: 15px; color: #fff; font-size: 18px; text-align: center; letter-spacing: 3px; outline: none; margin-bottom: 20px; }
-        .password-input:focus { border-color: var(--accent); box-shadow: 0 0 15px rgba(59,130,246,0.3); }
         .login-btn { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; border: none; border-radius: 15px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(37, 99, 235, 0.9)); color: white; cursor: pointer; }
-        
-        .login-screen-active { opacity: 1 !important; }
-        .login-box-active { transform: translateY(0); }
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); } 20%, 40%, 60%, 80% { transform: translateX(8px); } }
-        .shake { animation: shake 0.5s both; border-color: #ef4444 !important; }
+        .login-screen-active { opacity: 1 !important; } .login-box-active { transform: translateY(0); }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        .shake { animation: shake 0.4s both; border-color: #ef4444 !important; }
 
-        /* App UI */
         .app-container { display: none; height: 100%; flex-direction: column; position: relative; z-index: 1; }
         .app-container.show { display: flex; animation: fadeIn 0.6s ease; }
         header { padding: 20px; text-align: center; }
@@ -49,45 +41,43 @@
         .content.active { display: block; animation: fadeIn 0.4s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Glass Cards & Buttons */
         .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
-        .cat-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 25px 15px; text-align: center; cursor: pointer; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--glass-shadow); transition: all 0.3s; }
+        .cat-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 25px 15px; text-align: center; cursor: pointer; backdrop-filter: blur(16px); transition: 0.3s; }
         .cat-card:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.15); }
-        .cat-icon { width: 48px; height: 48px; margin: 0 auto 12px auto; display: flex; justify-content: center; align-items: center; }
+        .cat-icon { width: 48px; height: 48px; margin: 0 auto 12px auto; }
         .cat-icon svg { width: 100%; height: 100%; fill: url(#gradient); stroke: #fff; stroke-width: 1.5; }
         .cat-title { font-size: 15px; font-weight: 600; }
 
-        .tool-view { display: none; background: var(--glass-bg); backdrop-filter: blur(20px); border-radius: 28px; padding: 25px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+        .tool-view { display: none; background: var(--glass-bg); backdrop-filter: blur(20px); border-radius: 28px; padding: 25px; border: 1px solid var(--glass-border); }
         .tool-view.active { display: block; animation: fadeIn 0.3s ease; }
         .back-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 50px; margin-bottom: 20px; cursor: pointer; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; width: max-content; }
         
-        /* Inputs */
-        .input-wrapper { display: flex; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 5px; margin-bottom: 20px; }
-        .input-wrapper:focus-within { border-color: var(--accent); box-shadow: 0 0 15px rgba(59, 130, 246, 0.2); }
+        .input-wrapper { display: flex; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 5px; margin-bottom: 20px; }
         select, input[type="tel"] { padding: 14px; font-size: 16px; border-radius: 15px; border: none; background: transparent; color: white; outline: none; font-weight: 500; }
         select { width: 35%; border-right: 1px solid rgba(255,255,255,0.1); -webkit-appearance: none; text-align: center; }
         input[type="tel"] { width: 65%; }
         
-        .btn-premium { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.8), rgba(37, 99, 235, 0.8)); color: white; cursor: pointer; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); transition: 0.2s; }
+        .btn-premium { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.8), rgba(37, 99, 235, 0.8)); color: white; cursor: pointer; transition: 0.2s; }
         .btn-premium:active { transform: scale(0.98); }
-        .btn-premium:disabled { background: rgba(255,255,255,0.1); box-shadow: none; color: #888; }
+        .btn-premium:disabled { background: rgba(255,255,255,0.1); color: #888; }
 
-        /* Result Card & Details */
-        .result-card { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 20px; margin-top: 20px; display: none; animation: fadeIn 0.4s ease; }
-        .status-badge { font-size: 18px; font-weight: 700; text-align: center; padding: 12px; border-radius: 15px; margin-bottom: 15px; }
+        /* Result Card Premium */
+        .result-card { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 20px; margin-top: 20px; display: none; animation: fadeIn 0.4s ease; text-align: center; }
+        .profile-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); box-shadow: 0 4px 15px rgba(0,0,0,0.5); margin-bottom: 10px; }
+        .profile-name { font-size: 20px; font-weight: 700; margin-bottom: 5px; }
+        .profile-status { font-size: 13px; color: #aaa; margin-bottom: 15px; }
+        
+        .status-badge { font-size: 16px; font-weight: 700; padding: 10px; border-radius: 12px; margin-bottom: 15px; }
         .status-active { background-color: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.5); }
         .status-banned { background-color: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.5); }
-        .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; }
+        
+        .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; text-align: left; }
         .detail-row:last-child { border-bottom: none; }
         .detail-label { color: #aaa; font-weight: 500; }
-        .detail-value { font-weight: 600; text-align: right; word-break: break-all; max-width: 65%; color: #fff; }
+        .detail-value { font-weight: 600; text-align: right; word-break: break-all; max-width: 65%; }
         .detail-value a { color: var(--accent); text-decoration: none; }
-        
-        .coming-soon { text-align: center; padding: 40px 20px; color: #ccc; }
-        .coming-soon h2 { color: var(--accent); margin-bottom: 10px; font-weight: 700; }
 
-        /* Bottom Nav */
-        .bottom-nav { width: calc(100% - 30px); background: rgba(25, 30, 35, 0.6); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; position: absolute; bottom: 15px; left: 15px; border-radius: 25px; }
+        .bottom-nav { width: calc(100% - 30px); background: rgba(25, 30, 35, 0.7); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; position: absolute; bottom: 15px; left: 15px; border-radius: 25px; }
         .nav-item { text-align: center; color: rgba(255,255,255,0.5); font-size: 12px; font-weight: 600; cursor: pointer; padding: 5px 25px; }
         .nav-item.active { color: #fff; }
         .nav-item.active .nav-icon svg { stroke: var(--accent); fill: rgba(59, 130, 246, 0.2); }
@@ -96,24 +86,13 @@
     </style>
 </head>
 <body>
-
-    <svg width="0" height="0" style="position:absolute;">
-        <defs>
-            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#60a5fa;stop-opacity:1" />
-                <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
-            </linearGradient>
-        </defs>
-    </svg>
+    <svg width="0" height="0"><defs><linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#60a5fa;stop-opacity:1" /><stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" /></linearGradient></defs></svg>
 
     <video id="bgVideo" src="https://github.com/feelixmusicoficial1-bit/Wa-check-app-with--/releases/download/V1/bg.mp4" loop playsinline></video>
     <div class="video-overlay"></div>
 
     <div id="splash">
-        <div style="margin-bottom: 20px;">
-            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="url(#gradient)" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        </div>
-        <h1 style="color: white; margin-bottom: 30px; font-size: 28px; font-weight: 700;">WA Checker</h1>
+        <h1 style="color: white; margin-bottom: 30px; font-size: 28px; font-weight: 700; text-shadow: 0 4px 15px rgba(0,0,0,0.8);">WA Checker</h1>
         <button class="enter-btn" id="enterBtn">Tap to Enter</button>
     </div>
 
@@ -154,7 +133,7 @@
                 </div>
             </div>
 
-            <!-- UPDATED: Category 1 Profile View -->
+            <!-- Category 1: Profile View -->
             <div id="tool-profile" class="tool-view">
                 <button class="back-btn" onclick="closeTool()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back</button>
                 
@@ -170,6 +149,7 @@
                 <button id="checkBtn" class="btn-premium" onclick="checkProfile()">Check Profile</button>
                 
                 <div id="resultCard" class="result-card">
+                    <div id="profileHeader"></div>
                     <div id="statusBadge" class="status-badge"></div>
                     <div id="details"></div>
                     <button id="copyBtn" class="btn-premium" style="display:none; margin-top: 15px; background: rgba(255,255,255,0.1); font-size: 14px;" onclick="copyDetails()">📋 Copy Details</button>
@@ -183,9 +163,7 @@
         </div>
 
         <div class="content" id="communityContent">
-            <div class="coming-soon" style="margin-top: 60px;">
-                <h2 style="margin-top: 15px;">Community Chat</h2><p>Coming soon!</p>
-            </div>
+            <div class="coming-soon" style="margin-top: 60px;"><h2 style="margin-top: 15px;">Community Chat</h2><p>Coming soon!</p></div>
         </div>
 
         <div class="bottom-nav">
@@ -199,7 +177,7 @@
     </div>
 
     <script>
-        const API_URL = "https://urban-train-qvxw7x6ggrvpfgp-3000.app.github.dev";
+        const API_URL = "https://urban-train-qvxw7x6ggrvpfgp-3000.app.github.dev"; // ඔයාගේ ලින්ක් එක මෙතන දාන්න
         let currentProfileData = null;
 
         const video = document.getElementById('bgVideo');
@@ -255,7 +233,7 @@
         function closeTool() {
             document.querySelectorAll('.tool-view').forEach(el => el.classList.remove('active'));
             document.getElementById('categoryGrid').style.display = 'grid';
-            document.getElementById('resultCard').style.display = 'none'; // Reset result
+            document.getElementById('resultCard').style.display = 'none'; 
         }
 
         // --- UPDATED PROFILE LOGIC ---
@@ -286,16 +264,25 @@
                 resultCard.style.display = 'block';
                 copyBtn.style.display = 'block';
                 
+                const header = document.getElementById('profileHeader');
                 const badge = document.getElementById('statusBadge');
                 const details = document.getElementById('details');
                 
+                // Profile Image & Name Setup
+                let imgHtml = data.picture ? `<img src="${data.picture}" class="profile-img">` : `<div style="width:100px; height:100px; border-radius:50%; background:#333; margin:0 auto 10px auto; display:flex; align-items:center; justify-content:center; font-size:30px;">👤</div>`;
+                let nameHtml = data.name ? `<div class="profile-name">${data.name}</div>` : `<div class="profile-name" style="color:#888;">Unknown Name</div>`;
+                let statusHtml = `<div class="profile-status">${data.onlineStatus}</div>`;
+                
+                header.innerHTML = imgHtml + nameHtml + statusHtml;
+
+                // Verdict Badge
                 if (data.verdict === 'ACTIVE') {
                     badge.innerText = '✅ ACTIVE ACCOUNT'; badge.className = 'status-badge status-active';
                 } else {
                     badge.innerText = '❌ BANNED / NO ACCOUNT'; badge.className = 'status-badge status-banned';
                 }
 
-                // විස්තර ටික ලස්සනට හදමු
+                // Details list
                 let html = `
                     <div class="detail-row"><span class="detail-label">Number</span><span class="detail-value">+${data.number}</span></div>
                     <div class="detail-row"><span class="detail-label">Account Type</span><span class="detail-value">${data.factors.account_type}</span></div>
@@ -305,24 +292,9 @@
                     html += `<div class="detail-row"><span class="detail-label">About</span><span class="detail-value" style="color:#2ecc71;">${data.about}</span></div>`;
                 }
 
-                // Business විස්තර ටික (අලුතින් එකතු කළා)
                 if (data.business) {
-                    if (data.business.description) {
-                        html += `<div class="detail-row"><span class="detail-label">Business Name</span><span class="detail-value">${data.business.description}</span></div>`;
-                    }
-                    if (data.business.category) {
-                        html += `<div class="detail-row"><span class="detail-label">Category</span><span class="detail-value">${data.business.category}</span></div>`;
-                    }
-                    if (data.business.website) {
-                        html += `<div class="detail-row"><span class="detail-label">Website</span><span class="detail-value"><a href="${data.business.website}" target="_blank">${data.business.website}</a></span></div>`;
-                    }
-                    if (data.business.email) {
-                        html += `<div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">${data.business.email}</span></div>`;
-                    }
-                }
-
-                if (data.picture) {
-                    html += `<div style="text-align:center; margin-top: 20px;"><img src="${data.picture}" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid rgba(59, 130, 246, 0.5); object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.3);"></div>`;
+                    if (data.business.description) html += `<div class="detail-row"><span class="detail-label">Biz Name</span><span class="detail-value">${data.business.description}</span></div>`;
+                    if (data.business.website) html += `<div class="detail-row"><span class="detail-label">Website</span><span class="detail-value"><a href="${data.business.website}" target="_blank">${data.business.website}</a></span></div>`;
                 }
 
                 details.innerHTML = html;
@@ -334,15 +306,15 @@
             }
         }
 
-        // විස්තර Copy කරන Function එක
         function copyDetails() {
             if (!currentProfileData) return;
             let text = `WA Check Result\n`;
+            text += `Name: ${currentProfileData.name || 'Unknown'}\n`;
             text += `Number: +${currentProfileData.number}\n`;
-            text += `Status: ${currentProfileData.verdict}\n`;
+            text += `Status: ${currentProfileData.onlineStatus}\n`;
+            text += `Account: ${currentProfileData.verdict}\n`;
             text += `Type: ${currentProfileData.factors.account_type}\n`;
             if (currentProfileData.about) text += `About: ${currentProfileData.about}\n`;
-            if (currentProfileData.business?.description) text += `Business: ${currentProfileData.business.description}\n`;
             
             navigator.clipboard.writeText(text).then(() => {
                 const copyBtn = document.getElementById('copyBtn');
