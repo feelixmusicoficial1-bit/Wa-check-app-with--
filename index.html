@@ -3,182 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WA Checker App</title>
+    <title>WA Checker</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #0b0d10; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        
-        /* Header */
-        header { padding: 15px 20px; text-align: center; border-bottom: 1px solid #1c2128; background: #14181d; }
-        header h1 { font-size: 20px; color: #2b7fff; letter-spacing: 1px; }
 
-        /* Main Content Area */
-        .content { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 80px; display: none; }
+        /* Background Video */
+        #bgVideo { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+
+        /* Splash Screen (Tap to Enter) */
+        #splash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 999; transition: opacity 0.5s ease; }
+        .enter-btn { padding: 15px 40px; font-size: 20px; font-weight: bold; color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 30px; backdrop-filter: blur(15px); cursor: pointer; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* App UI */
+        .app-container { display: none; height: 100%; flex-direction: column; position: relative; z-index: 1; }
+        .app-container.show { display: flex; }
+
+        header { padding: 20px; text-align: center; }
+        header h1 { font-size: 24px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); letter-spacing: 1px; }
+
+        .content { flex: 1; overflow-y: auto; padding: 15px; display: none; }
         .content.active { display: block; }
 
-        /* Home Screen Cards */
+        /* Glassmorphism Category Cards */
         .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
-        .cat-card { background: #14181d; border: 1px solid #2a2f36; border-radius: 12px; padding: 20px 10px; text-align: center; cursor: pointer; transition: 0.2s; }
-        .cat-card:hover { border-color: #2b7fff; transform: translateY(-2px); }
-        .cat-icon { font-size: 28px; margin-bottom: 10px; }
-        .cat-title { font-size: 14px; font-weight: 600; }
-        
-        /* Tool View */
-        .tool-view { display: none; }
+        .cat-card { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 25px 10px; text-align: center; cursor: pointer; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); box-shadow: 0 8px 32px 0 rgba(0,0,0,0.3); transition: 0.3s; }
+        .cat-card:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.2); }
+        .cat-icon { font-size: 32px; margin-bottom: 10px; }
+        .cat-title { font-size: 14px; font-weight: 600; color: #fff; }
+
+        /* Tool Views & Inputs */
+        .tool-view { display: none; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(20px); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); }
         .tool-view.active { display: block; }
-        .back-btn { background: #2a2f36; border: none; color: white; padding: 8px 15px; border-radius: 8px; margin-bottom: 15px; cursor: pointer; font-size: 14px; }
+        .back-btn { background: rgba(255,255,255,0.15); border: none; color: white; padding: 8px 15px; border-radius: 10px; margin-bottom: 15px; cursor: pointer; font-size: 14px; backdrop-filter: blur(5px); }
         
-        /* Forms & Inputs */
         .input-group { display: flex; margin-bottom: 15px; }
-        select, input { padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #333; background-color: #14181d; color: white; outline: none; }
+        select, input { padding: 12px; font-size: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background-color: rgba(0,0,0,0.5); color: white; outline: none; backdrop-filter: blur(5px); }
         select { width: 35%; margin-right: 5%; }
         input { width: 60%; }
-        .btn { width: 100%; padding: 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; background-color: #2b7fff; color: white; cursor: pointer; }
+        .btn { width: 100%; padding: 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 12px; background-color: rgba(43, 127, 255, 0.8); color: white; cursor: pointer; backdrop-filter: blur(5px); }
         .btn:disabled { background-color: #555; }
-        
+
         /* Result Card */
-        .result-card { background-color: #14181d; border: 1px solid #2a2f36; border-radius: 10px; padding: 15px; margin-top: 20px; display: none; }
+        .result-card { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 15px; margin-top: 20px; display: none; }
         .status-badge { font-size: 18px; font-weight: bold; text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 15px; }
-        .status-active { background-color: #1e4d2b; color: #2ecc71; border: 1px solid #2ecc71; }
-        .status-banned { background-color: #4d1e1e; color: #e74c3c; border: 1px solid #e74c3c; }
-        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 14px; }
-        .detail-label { color: #888; }
+        .status-active { background-color: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71; }
+        .status-banned { background-color: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 14px; }
+        .detail-label { color: #aaa; }
         .detail-value { font-weight: 500; text-align: right; word-break: break-all; max-width: 60%; }
         
-        /* Placeholder for Coming Soon */
-        .coming-soon { text-align: center; padding: 40px 20px; color: #888; }
+        .coming-soon { text-align: center; padding: 40px 20px; color: #ccc; }
         .coming-soon h2 { color: #2b7fff; margin-bottom: 10px; }
-        
-        /* Bottom Navigation */
-        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #14181d; border-top: 1px solid #1c2128; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
-        .nav-item { text-align: center; color: #666; font-size: 12px; cursor: pointer; padding: 5px 20px; }
+
+        /* Bottom Nav (Glass Effect) */
+        .bottom-nav { width: 100%; background: rgba(20, 24, 29, 0.7); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; position: absolute; bottom: 0; }
+        .nav-item { text-align: center; color: rgba(255,255,255,0.5); font-size: 12px; cursor: pointer; padding: 5px 20px; }
         .nav-item.active { color: #2b7fff; }
         .nav-icon { font-size: 20px; margin-bottom: 4px; }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>WA Checker</h1>
-    </header>
+    <!-- Background Video -->
+    <video id="bgVideo" src="https://pixeldrain.com/api/file/2uuyPW8t" loop playsinline></video>
 
-    <!-- Main Content -->
-    <div class="content active" id="homeContent">
-        
-        <!-- Category Grid -->
-        <div id="categoryGrid">
-            <h3 style="margin-bottom: 15px; color: #aaa;">Select a Category</h3>
-            <div class="category-grid">
-                <div class="cat-card" onclick="openTool('profile')">
-                    <div class="cat-icon">📱</div>
-                    <div class="cat-title">Profile Status</div>
-                </div>
-                <div class="cat-card" onclick="openTool('location')">
-                    <div class="cat-icon">📍</div>
-                    <div class="cat-title">Location Tracker</div>
-                </div>
-                <div class="cat-card" onclick="openTool('dp')">
-                    <div class="cat-icon">📥</div>
-                    <div class="cat-title">Download DP</div>
-                </div>
-                <div class="cat-card" onclick="openTool('carrier')">
-                    <div class="cat-icon">📶</div>
-                    <div class="cat-title">Carrier Check</div>
-                </div>
-                <div class="cat-card" onclick="openTool('report')" style="grid-column: span 2;">
-                    <div class="cat-icon">🚨</div>
-                    <div class="cat-title">Report Target</div>
-                </div>
-            </div>
-        </div>
+    <!-- Splash Screen -->
+    <div id="splash">
+        <div style="font-size: 60px; margin-bottom: 20px;">🛡️</div>
+        <h1 style="color: white; margin-bottom: 30px; text-shadow: 0 2px 10px rgba(0,0,0,0.8);">WA Checker</h1>
+        <button class="enter-btn" id="enterBtn">Tap to Enter</button>
+    </div>
 
-        <!-- Tool Views -->
-        <div id="tool-profile" class="tool-view">
-            <button class="back-btn" onclick="closeTool()">← Back</button>
-            <div class="input-group">
-                <select id="cc">
-                    <option value="94">+94 LK</option>
-                    <option value="91">+91 IN</option>
-                    <option value="1">+1 US</option>
-                </select>
-                <input type="tel" id="phoneNumber" placeholder="771234567">
-            </div>
-            <button id="checkBtn" class="btn" onclick="checkProfile()">Check Profile</button>
+    <!-- Main App -->
+    <div class="app-container" id="appContainer">
+        <header>
+            <h1>Categories</h1>
+        </header>
+
+        <div class="content active" id="homeContent" style="padding-bottom: 80px;">
             
-            <div id="resultCard" class="result-card">
-                <div id="statusBadge" class="status-badge"></div>
-                <div id="details"></div>
+            <!-- Category Grid -->
+            <div id="categoryGrid">
+                <div class="category-grid">
+                    <div class="cat-card" onclick="openTool('profile')">
+                        <div class="cat-icon">📱</div>
+                        <div class="cat-title">Profile Status</div>
+                    </div>
+                    <div class="cat-card" onclick="openTool('location')">
+                        <div class="cat-icon">📍</div>
+                        <div class="cat-title">Location</div>
+                    </div>
+                    <div class="cat-card" onclick="openTool('dp')">
+                        <div class="cat-icon">📥</div>
+                        <div class="cat-title">Download DP</div>
+                    </div>
+                    <div class="cat-card" onclick="openTool('carrier')">
+                        <div class="cat-icon">📶</div>
+                        <div class="cat-title">Carrier Check</div>
+                    </div>
+                    <div class="cat-card" onclick="openTool('report')" style="grid-column: span 2;">
+                        <div class="cat-icon">🚨</div>
+                        <div class="cat-title">Report Target</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Views -->
+            <div id="tool-profile" class="tool-view">
+                <button class="back-btn" onclick="closeTool()">← Back</button>
+                <div class="input-group">
+                    <select id="cc">
+                        <option value="94">+94 LK</option>
+                        <option value="91">+91 IN</option>
+                        <option value="1">+1 US</option>
+                    </select>
+                    <input type="tel" id="phoneNumber" placeholder="771234567">
+                </div>
+                <button id="checkBtn" class="btn" onclick="checkProfile()">Check Profile</button>
+                
+                <div id="resultCard" class="result-card">
+                    <div id="statusBadge" class="status-badge"></div>
+                    <div id="details"></div>
+                </div>
+            </div>
+
+            <div id="tool-location" class="tool-view"><button class="back-btn" onclick="closeTool()">← Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>Location feature is under development.</p></div></div>
+            <div id="tool-dp" class="tool-view"><button class="back-btn" onclick="closeTool()">← Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>DP Downloader is under development.</p></div></div>
+            <div id="tool-carrier" class="tool-view"><button class="back-btn" onclick="closeTool()">← Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>Carrier Checker is under development.</p></div></div>
+            <div id="tool-report" class="tool-view"><button class="back-btn" onclick="closeTool()">← Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>Report feature is under development.</p></div></div>
+        </div>
+
+        <!-- Community Tab -->
+        <div class="content" id="communityContent" style="padding-bottom: 80px;">
+            <div class="coming-soon" style="margin-top: 50px;">
+                <div class="cat-icon" style="font-size: 50px;">💬</div>
+                <h2 style="margin-top: 15px;">Community Chat</h2>
+                <p>Chat with other users.<br>This feature is coming soon!</p>
             </div>
         </div>
 
-        <div id="tool-location" class="tool-view">
-            <button class="back-btn" onclick="closeTool()">← Back</button>
-            <div class="coming-soon">
-                <h2>Coming Soon!</h2>
-                <p>Location Tracker is under development.</p>
+        <!-- Bottom Nav -->
+        <div class="bottom-nav">
+            <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+                <div class="nav-icon">🏠</div>Home
             </div>
-        </div>
-
-        <div id="tool-dp" class="tool-view">
-            <button class="back-btn" onclick="closeTool()">← Back</button>
-            <div class="coming-soon">
-                <h2>Coming Soon!</h2>
-                <p>Profile Picture Downloader is under development.</p>
+            <div class="nav-item" id="nav-community" onclick="switchTab('community')">
+                <div class="nav-icon">👥</div>Community
             </div>
-        </div>
-
-        <div id="tool-carrier" class="tool-view">
-            <button class="back-btn" onclick="closeTool()">← Back</button>
-            <div class="coming-soon">
-                <h2>Coming Soon!</h2>
-                <p>Carrier Checker is under development.</p>
-            </div>
-        </div>
-
-        <div id="tool-report" class="tool-view">
-            <button class="back-btn" onclick="closeTool()">← Back</button>
-            <div class="coming-soon">
-                <h2>Coming Soon!</h2>
-                <p>Report Target feature is under development.</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Community Tab -->
-    <div class="content" id="communityContent">
-        <div class="coming-soon" style="margin-top: 50px;">
-            <div class="cat-icon" style="font-size: 50px;">💬</div>
-            <h2 style="margin-top: 15px;">Community Chat</h2>
-            <p>Chat with other users.<br>This feature is coming soon!</p>
-        </div>
-    </div>
-
-    <!-- Bottom Navigation -->
-    <div class="bottom-nav">
-        <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
-            <div class="nav-icon">🏠</div>
-            Home
-        </div>
-        <div class="nav-item" id="nav-community" onclick="switchTab('community')">
-            <div class="nav-icon">👥</div>
-            Community
         </div>
     </div>
 
     <script>
-        // API URL (ඔයාගේ Codespace ලින්ක් එක මෙතනට දාන්න)
+        // ඔයාගේ Codespace ලින්ක් එක මෙතනට දාන්න (අගට / නැතුව)
         const API_URL = "https://urban-train-qvxw7x6ggrvpfgp-3000.app.github.dev";
 
-        // Tab Switching Logic
+        // Splash Screen & Video Logic
+        const video = document.getElementById('bgVideo');
+        const splash = document.getElementById('splash');
+        const appContainer = document.getElementById('appContainer');
+
+        document.getElementById('enterBtn').addEventListener('click', () => {
+            video.muted = false; // හඬ එන්න
+            video.play().catch(e => console.log("Play error:", e));
+            
+            splash.style.opacity = '0';
+            setTimeout(() => {
+                splash.style.display = 'none';
+                appContainer.classList.add('show');
+            }, 500);
+        });
+
+        // Tab Switching
         function switchTab(tab) {
             document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            
             document.getElementById(tab + 'Content').classList.add('active');
             document.getElementById('nav-' + tab).classList.add('active');
         }
 
-        // Tool Opening Logic
+        // Tool Logic
         function openTool(tool) {
             document.getElementById('categoryGrid').style.display = 'none';
             document.querySelectorAll('.tool-view').forEach(el => el.classList.remove('active'));
@@ -187,10 +192,10 @@
 
         function closeTool() {
             document.querySelectorAll('.tool-view').forEach(el => el.classList.remove('active'));
-            document.getElementById('categoryGrid').style.display = 'block';
+            document.getElementById('categoryGrid').style.display = 'grid';
         }
 
-        // Profile Check Logic (Existing Backend)
+        // Check Profile (Backend call)
         async function checkProfile() {
             const cc = document.getElementById('cc').value;
             let phone = document.getElementById('phoneNumber').value.replace(/\D/g, '');
