@@ -2,77 +2,242 @@
 <html lang="si">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WA Checker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WA Checker Premium</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #0b0d10; color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        :root {
+            --glass-bg: rgba(20, 25, 30, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+        }
 
-        /* Background Video */
-        #bgVideo { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: #000; 
+            color: #fff; 
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+        }
+
+        /* Background Video & Overlay */
+        #bgVideo { 
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            object-fit: cover; 
+            z-index: -2; 
+        }
+        .video-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.8));
+            z-index: -1;
+        }
 
         /* Splash Screen (Tap to Enter) */
-        #splash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 999; transition: opacity 0.5s ease; }
-        .enter-btn { padding: 15px 40px; font-size: 20px; font-weight: bold; color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 30px; backdrop-filter: blur(15px); cursor: pointer; animation: pulse 2s infinite; }
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        #splash { 
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.5); 
+            backdrop-filter: blur(15px); 
+            -webkit-backdrop-filter: blur(15px);
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 999; 
+            transition: opacity 0.6s ease; 
+        }
+        
+        .enter-btn { 
+            padding: 16px 48px; 
+            font-size: 18px; 
+            font-weight: 600; 
+            color: #fff; 
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border: 1px solid rgba(255, 255, 255, 0.3); 
+            border-radius: 50px; 
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            cursor: pointer; 
+            animation: pulse 2s infinite; 
+            letter-spacing: 1px;
+        }
+        
+        @keyframes pulse { 
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255, 0.2); } 
+            70% { transform: scale(1.02); box-shadow: 0 0 0 15px rgba(255,255,255, 0); } 
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255, 0); } 
+        }
 
         /* App UI */
         .app-container { display: none; height: 100%; flex-direction: column; position: relative; z-index: 1; }
         .app-container.show { display: flex; }
 
         header { padding: 20px; text-align: center; }
-        header h1 { font-size: 24px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); letter-spacing: 1px; }
+        header h1 { font-size: 26px; font-weight: 700; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); letter-spacing: 0.5px; }
 
-        .content { flex: 1; overflow-y: auto; padding: 15px; display: none; }
-        .content.active { display: block; }
+        .content { flex: 1; overflow-y: auto; padding: 15px; display: none; padding-bottom: 100px; }
+        .content.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Glassmorphism Category Cards */
-        .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
-        .cat-card { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 25px 10px; text-align: center; cursor: pointer; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); box-shadow: 0 8px 32px 0 rgba(0,0,0,0.3); transition: 0.3s; }
-        .cat-card:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.2); }
-        .cat-icon { font-size: 32px; margin-bottom: 10px; }
-        .cat-title { font-size: 14px; font-weight: 600; color: #fff; }
+        /* Premium Glass Category Cards */
+        .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
+        .cat-card { 
+            background: var(--glass-bg); 
+            border: 1px solid var(--glass-border); 
+            border-radius: 24px; 
+            padding: 25px 15px; 
+            text-align: center; 
+            cursor: pointer; 
+            backdrop-filter: blur(16px); 
+            -webkit-backdrop-filter: blur(16px); 
+            box-shadow: var(--glass-shadow); 
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .cat-card:active { transform: scale(0.96); background: rgba(255, 255, 255, 0.15); }
+        .cat-icon { 
+            width: 48px; height: 48px; 
+            margin: 0 auto 12px auto; 
+            display: flex; justify-content: center; align-items: center;
+        }
+        .cat-icon svg { width: 100%; height: 100%; fill: url(#gradient); stroke: #fff; stroke-width: 1.5; }
+        .cat-title { font-size: 15px; font-weight: 600; color: #fff; letter-spacing: 0.3px; }
 
-        /* Tool Views & Inputs */
-        .tool-view { display: none; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(20px); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); }
-        .tool-view.active { display: block; }
-        .back-btn { background: rgba(255,255,255,0.15); border: none; color: white; padding: 8px 15px; border-radius: 10px; margin-bottom: 15px; cursor: pointer; font-size: 14px; backdrop-filter: blur(5px); }
+        /* Premium Tool Views */
+        .tool-view { display: none; background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-radius: 28px; padding: 25px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+        .tool-view.active { display: block; animation: fadeIn 0.3s ease; }
         
-        .input-group { display: flex; margin-bottom: 15px; }
-        select, input { padding: 12px; font-size: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background-color: rgba(0,0,0,0.5); color: white; outline: none; backdrop-filter: blur(5px); }
-        select { width: 35%; margin-right: 5%; }
-        input { width: 60%; }
-        .btn { width: 100%; padding: 15px; font-size: 16px; font-weight: bold; border: none; border-radius: 12px; background-color: rgba(43, 127, 255, 0.8); color: white; cursor: pointer; backdrop-filter: blur(5px); }
-        .btn:disabled { background-color: #555; }
+        .back-btn { 
+            background: rgba(255,255,255,0.1); 
+            border: 1px solid rgba(255,255,255,0.2); 
+            color: white; 
+            padding: 10px 20px; 
+            border-radius: 50px; 
+            margin-bottom: 20px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            font-weight: 500;
+            backdrop-filter: blur(10px); 
+            display: flex; align-items: center; gap: 8px;
+            width: max-content;
+        }
+        
+        /* Premium Input Fields (Gemini Style) */
+        .input-wrapper {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 5px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+            transition: border 0.3s ease;
+        }
+        .input-wrapper:focus-within {
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+        }
+        
+        select, input { 
+            padding: 14px; 
+            font-size: 16px; 
+            border-radius: 15px; 
+            border: none; 
+            background: transparent; 
+            color: white; 
+            outline: none; 
+            font-weight: 500;
+        }
+        select { width: 35%; border-right: 1px solid rgba(255,255,255,0.1); -webkit-appearance: none; appearance: none; text-align: center; }
+        input { width: 65%; }
+        
+        .btn-premium { 
+            width: 100%; 
+            padding: 16px; 
+            font-size: 16px; 
+            font-weight: 600; 
+            border: 1px solid rgba(255,255,255,0.2); 
+            border-radius: 20px; 
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.8), rgba(37, 99, 235, 0.8)); 
+            color: white; 
+            cursor: pointer; 
+            backdrop-filter: blur(10px); 
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            transition: all 0.2s;
+        }
+        .btn-premium:active { transform: scale(0.98); box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3); }
+        .btn-premium:disabled { background: rgba(255,255,255,0.1); box-shadow: none; border-color: transparent; color: #888; }
 
         /* Result Card */
-        .result-card { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 15px; margin-top: 20px; display: none; }
-        .status-badge { font-size: 18px; font-weight: bold; text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 15px; }
-        .status-active { background-color: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71; }
-        .status-banned { background-color: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
-        .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 14px; }
-        .detail-label { color: #aaa; }
-        .detail-value { font-weight: 500; text-align: right; word-break: break-all; max-width: 60%; }
+        .result-card { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 20px; margin-top: 20px; display: none; animation: fadeIn 0.4s ease; }
+        .status-badge { font-size: 18px; font-weight: 700; text-align: center; padding: 12px; border-radius: 15px; margin-bottom: 15px; letter-spacing: 0.5px; }
+        .status-active { background-color: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.5); box-shadow: 0 0 15px rgba(46, 204, 113, 0.2); }
+        .status-banned { background-color: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.5); box-shadow: 0 0 15px rgba(231, 76, 60, 0.2); }
+        .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: #aaa; font-weight: 500; }
+        .detail-value { font-weight: 600; text-align: right; word-break: break-all; max-width: 65%; color: #fff; }
         
         .coming-soon { text-align: center; padding: 40px 20px; color: #ccc; }
-        .coming-soon h2 { color: #2b7fff; margin-bottom: 10px; }
+        .coming-soon h2 { color: var(--accent); margin-bottom: 10px; font-weight: 700; }
 
-        /* Bottom Nav (Glass Effect) */
-        .bottom-nav { width: 100%; background: rgba(20, 24, 29, 0.7); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; position: absolute; bottom: 0; }
-        .nav-item { text-align: center; color: rgba(255,255,255,0.5); font-size: 12px; cursor: pointer; padding: 5px 20px; }
-        .nav-item.active { color: #2b7fff; }
-        .nav-icon { font-size: 20px; margin-bottom: 4px; }
+        /* Bottom Nav (Premium Glass Effect) */
+        .bottom-nav { 
+            width: calc(100% - 30px); 
+            background: rgba(25, 30, 35, 0.6); 
+            backdrop-filter: blur(25px); 
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.1); 
+            display: flex; 
+            justify-content: space-around; 
+            padding: 12px 0; 
+            z-index: 100; 
+            position: absolute; 
+            bottom: 15px; 
+            left: 15px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .nav-item { text-align: center; color: rgba(255,255,255,0.5); font-size: 12px; font-weight: 600; cursor: pointer; padding: 5px 25px; transition: 0.3s; }
+        .nav-item.active { color: #fff; }
+        .nav-item.active .nav-icon svg { stroke: var(--accent); fill: rgba(59, 130, 246, 0.2); }
+        .nav-icon { width: 24px; height: 24px; margin: 0 auto 4px auto; }
+        .nav-icon svg { width: 100%; height: 100%; stroke: rgba(255,255,255,0.5); fill: none; stroke-width: 2; transition: 0.3s; }
     </style>
 </head>
 <body>
 
+    <!-- SVG Gradients for Icons -->
+    <svg width="0" height="0" style="position:absolute;">
+        <defs>
+            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#60a5fa;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#3b82f6;stop-opacity:1" />
+            </linearGradient>
+        </defs>
+    </svg>
+
     <!-- Background Video -->
-    <video id="bgVideo" src="https://pixeldrain.com/api/file/2uuyPW8t" loop playsinline></video>
+    <video id="bgVideo" src="https://github.com/feelixmusicoficial1-bit/Wa-check-app-with--/releases/download/V1/bg.mp4" loop playsinline></video>
+    <div class="video-overlay"></div>
 
     <!-- Splash Screen -->
     <div id="splash">
-        <div style="font-size: 60px; margin-bottom: 20px;">🛡️</div>
-        <h1 style="color: white; margin-bottom: 30px; text-shadow: 0 2px 10px rgba(0,0,0,0.8);">WA Checker</h1>
+        <div style="margin-bottom: 20px;">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="url(#gradient)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+        </div>
+        <h1 style="color: white; margin-bottom: 30px; font-size: 28px; font-weight: 700; text-shadow: 0 4px 15px rgba(0,0,0,0.8);">WA Checker</h1>
         <button class="enter-btn" id="enterBtn">Tap to Enter</button>
     </div>
 
@@ -82,29 +247,39 @@
             <h1>Categories</h1>
         </header>
 
-        <div class="content active" id="homeContent" style="padding-bottom: 80px;">
+        <div class="content active" id="homeContent">
             
             <!-- Category Grid -->
             <div id="categoryGrid">
                 <div class="category-grid">
                     <div class="cat-card" onclick="openTool('profile')">
-                        <div class="cat-icon">📱</div>
+                        <div class="cat-icon">
+                            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
                         <div class="cat-title">Profile Status</div>
                     </div>
                     <div class="cat-card" onclick="openTool('location')">
-                        <div class="cat-icon">📍</div>
+                        <div class="cat-icon">
+                            <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </div>
                         <div class="cat-title">Location</div>
                     </div>
                     <div class="cat-card" onclick="openTool('dp')">
-                        <div class="cat-icon">📥</div>
+                        <div class="cat-icon">
+                            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        </div>
                         <div class="cat-title">Download DP</div>
                     </div>
                     <div class="cat-card" onclick="openTool('carrier')">
-                        <div class="cat-icon">📶</div>
+                        <div class="cat-icon">
+                            <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                        </div>
                         <div class="cat-title">Carrier Check</div>
                     </div>
                     <div class="cat-card" onclick="openTool('report')" style="grid-column: span 2;">
-                        <div class="cat-icon">🚨</div>
+                        <div class="cat-icon" style="width: 40px; height: 40px;">
+                            <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
                         <div class="cat-title">Report Target</div>
                     </div>
                 </div>
@@ -112,16 +287,21 @@
 
             <!-- Tool Views -->
             <div id="tool-profile" class="tool-view">
-                <button class="back-btn" onclick="closeTool()">← Back</button>
-                <div class="input-group">
+                <button class="back-btn" onclick="closeTool()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> 
+                    Back
+                </button>
+                
+                <div class="input-wrapper">
                     <select id="cc">
-                        <option value="94">+94 LK</option>
-                        <option value="91">+91 IN</option>
-                        <option value="1">+1 US</option>
+                        <option value="94">🇱🇰 +94</option>
+                        <option value="91">🇮🇳 +91</option>
+                        <option value="1">🇺🇸 +1</option>
                     </select>
-                    <input type="tel" id="phoneNumber" placeholder="771234567">
+                    <input type="tel" id="phoneNumber" placeholder="77 123 4567">
                 </div>
-                <button id="checkBtn" class="btn" onclick="checkProfile()">Check Profile</button>
+                
+                <button id="checkBtn" class="btn-premium" onclick="checkProfile()">Check Profile</button>
                 
                 <div id="resultCard" class="result-card">
                     <div id="statusBadge" class="status-badge"></div>
@@ -129,16 +309,30 @@
                 </div>
             </div>
 
-            <div id="tool-location" class="tool-view"><button class="back-btn" onclick="closeTool()">← Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>Location feature is under development.</p></div></div>
-            <div id="tool-dp" class="tool-view"><button class="back-btn" onclick="closeTool()">← Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>DP Downloader is under development.</p></div></div>
-            <div id="tool-carrier" class="tool-view"><button class="back-btn" onclick="closeTool()">← Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>Carrier Checker is under development.</p></div></div>
-            <div id="tool-report" class="tool-view"><button class="back-btn" onclick="closeTool()">← Back</button><div class="coming-soon"><h2>Coming Soon!</h2><p>Report feature is under development.</p></div></div>
+            <div id="tool-location" class="tool-view">
+                <button class="back-btn" onclick="closeTool()">Back</button>
+                <div class="coming-soon"><h2>Coming Soon!</h2><p>Location feature is under development.</p></div>
+            </div>
+            <div id="tool-dp" class="tool-view">
+                <button class="back-btn" onclick="closeTool()">Back</button>
+                <div class="coming-soon"><h2>Coming Soon!</h2><p>DP Downloader is under development.</p></div>
+            </div>
+            <div id="tool-carrier" class="tool-view">
+                <button class="back-btn" onclick="closeTool()">Back</button>
+                <div class="coming-soon"><h2>Coming Soon!</h2><p>Carrier Checker is under development.</p></div>
+            </div>
+            <div id="tool-report" class="tool-view">
+                <button class="back-btn" onclick="closeTool()">Back</button>
+                <div class="coming-soon"><h2>Coming Soon!</h2><p>Report feature is under development.</p></div>
+            </div>
         </div>
 
         <!-- Community Tab -->
-        <div class="content" id="communityContent" style="padding-bottom: 80px;">
-            <div class="coming-soon" style="margin-top: 50px;">
-                <div class="cat-icon" style="font-size: 50px;">💬</div>
+        <div class="content" id="communityContent">
+            <div class="coming-soon" style="margin-top: 60px;">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.5" style="margin-bottom: 15px;">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                </svg>
                 <h2 style="margin-top: 15px;">Community Chat</h2>
                 <p>Chat with other users.<br>This feature is coming soon!</p>
             </div>
@@ -147,10 +341,16 @@
         <!-- Bottom Nav -->
         <div class="bottom-nav">
             <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
-                <div class="nav-icon">🏠</div>Home
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </div>
+                Home
             </div>
             <div class="nav-item" id="nav-community" onclick="switchTab('community')">
-                <div class="nav-icon">👥</div>Community
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                Community
             </div>
         </div>
     </div>
@@ -172,15 +372,21 @@
             setTimeout(() => {
                 splash.style.display = 'none';
                 appContainer.classList.add('show');
-            }, 500);
+            }, 600);
         });
 
         // Tab Switching
         function switchTab(tab) {
             document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
             document.getElementById(tab + 'Content').classList.add('active');
             document.getElementById('nav-' + tab).classList.add('active');
+            
+            // Reset category view
+            if(tab === 'home') {
+                closeTool();
+            }
         }
 
         // Tool Logic
@@ -242,7 +448,7 @@
                 }
 
                 if (data.picture) {
-                    html += `<div style="text-align:center; margin-top: 15px;"><img src="${data.picture}" style="width: 80px; height: 80px; border-radius: 50%; border: 2px solid #2b7fff; object-fit: cover;"></div>`;
+                    html += `<div style="text-align:center; margin-top: 20px;"><img src="${data.picture}" style="width: 90px; height: 90px; border-radius: 50%; border: 3px solid rgba(59, 130, 246, 0.5); object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.3);"></div>`;
                 }
 
                 details.innerHTML = html;
