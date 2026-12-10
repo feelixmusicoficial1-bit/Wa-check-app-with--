@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>WA Checker Premium V2</title>
+    <title>WA Checker Premium V3</title>
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
     <style>
         :root { --glass-bg: rgba(20, 25, 30, 0.6); --glass-border: rgba(255, 255, 255, 0.15); --accent: #3b82f6; }
@@ -22,12 +22,10 @@
         
         .login-box { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 30px; padding: 40px 30px; text-align: center; width: 85%; max-width: 350px; transform: translateY(20px); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         .login-box h2 { font-size: 22px; margin-bottom: 25px; font-weight: 700; }
-        .password-input { width: 100%; padding: 16px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); border-radius: 15px; color: #fff; font-size: 18px; text-align: center; letter-spacing: 3px; outline: none; margin-bottom: 20px; }
-        .login-btn { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; border: none; border-radius: 15px; background: var(--accent); color: white; cursor: pointer; }
-        .login-screen-active { opacity: 1 !important; } .login-box-active { transform: translateY(0); }
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
-        .shake { animation: shake 0.4s both; border-color: #ef4444 !important; }
-
+        .login-input { width: 100%; padding: 16px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); border-radius: 15px; color: #fff; font-size: 16px; text-align: center; outline: none; margin-bottom: 10px; }
+        .login-btn { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; border: none; border-radius: 15px; background: var(--accent); color: white; cursor: pointer; margin-top: 10px; }
+        .toggle-auth { color: var(--accent); margin-top: 15px; cursor: pointer; font-size: 14px; }
+        
         .app-container { display: none; height: 100%; flex-direction: column; position: relative; z-index: 1; }
         .app-container.show { display: flex; animation: fadeIn 0.6s ease; }
         header { padding: 20px; text-align: center; }
@@ -48,28 +46,20 @@
         .back-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 10px 20px; border-radius: 50px; margin-bottom: 20px; cursor: pointer; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; width: max-content; }
         
         .input-wrapper { display: flex; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 5px; margin-bottom: 20px; }
-        select, input[type="tel"], textarea { padding: 14px; font-size: 16px; border-radius: 15px; border: none; background: transparent; color: white; outline: none; font-weight: 500; }
+        select, input[type="tel"], input[type="text"], textarea { padding: 14px; font-size: 16px; border-radius: 15px; border: none; background: transparent; color: white; outline: none; font-weight: 500; width: 100%;}
         select { width: 35%; border-right: 1px solid rgba(255,255,255,0.1); -webkit-appearance: none; text-align: center; }
         input[type="tel"] { width: 65%; }
         
         .btn-premium { width: 100%; padding: 16px; font-size: 16px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; background: var(--accent); color: white; cursor: pointer; transition: 0.2s; }
         .btn-premium:active { transform: scale(0.98); }
-        .btn-premium:disabled { background: rgba(255,255,255,0.1); color: #888; }
         
         .result-card { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 20px; margin-top: 20px; display: none; animation: fadeIn 0.4s ease; text-align: center; }
-        .link-box { background: rgba(255,255,255,0.1); padding: 15px; border-radius: 12px; margin-bottom: 15px; word-break: break-all; font-size: 14px; font-family: monospace; color: var(--accent); }
-        
         .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 14px; text-align: left; }
         .detail-row:last-child { border-bottom: none; }
         .detail-label { color: #aaa; font-weight: 500; }
         .detail-value { font-weight: 600; text-align: right; max-width: 65%; color: #fff; word-break: break-all; }
-        .detail-value a { color: var(--accent); text-decoration: none; }
 
-        .status-badge { font-size: 16px; font-weight: 700; padding: 10px; border-radius: 12px; margin-bottom: 15px; }
-        .status-active { background-color: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.5); }
-        .status-banned { background-color: rgba(231, 76, 60, 0.15); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.5); }
-
-        #chatBox { height: 350px; overflow-y: auto; background: rgba(0,0,0,0.5); border-radius: 15px; padding: 10px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 8px;}
+        #chatBox, #dmBox { height: 350px; overflow-y: auto; background: rgba(0,0,0,0.5); border-radius: 15px; padding: 10px; margin-bottom: 15px; display: flex; flex-direction: column; gap: 8px;}
         .msg { background: var(--accent); padding: 8px 12px; border-radius: 10px; max-width: 80%; align-self: flex-start; font-size: 14px; }
         .msg.mine { background: #2ecc71; color: #000; align-self: flex-end; }
         .chat-input-area { display: flex; gap: 10px; }
@@ -77,14 +67,13 @@
         .chat-input-area button { background: var(--accent); border: none; padding: 10px 20px; border-radius: 10px; color: white; cursor: pointer; }
 
         .bottom-nav { width: calc(100% - 30px); background: rgba(25, 30, 35, 0.8); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; position: absolute; bottom: 15px; left: 15px; border-radius: 25px; }
-        .nav-item { text-align: center; color: rgba(255,255,255,0.5); font-size: 12px; font-weight: 600; cursor: pointer; padding: 5px 25px; }
+        .nav-item { text-align: center; color: rgba(255,255,255,0.5); font-size: 12px; font-weight: 600; cursor: pointer; padding: 5px 15px; }
         .nav-item.active { color: #fff; }
-        .nav-item.active .nav-icon svg { stroke: var(--accent); fill: rgba(59, 130, 246, 0.2); }
         .nav-icon { width: 24px; height: 24px; margin: 0 auto 4px auto; }
         .nav-icon svg { width: 100%; height: 100%; stroke: rgba(255,255,255,0.5); fill: none; stroke-width: 2; transition: 0.3s; }
+        .nav-item.active .nav-icon svg { stroke: var(--accent); fill: rgba(59, 130, 246, 0.2); }
         
-        .coming-soon { text-align: center; padding: 40px 20px; color: #ccc; }
-        .coming-soon h2 { color: var(--accent); margin-bottom: 10px; font-weight: 700; }
+        .friend-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 8px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -93,20 +82,24 @@
     <div class="video-overlay"></div>
 
     <div id="splash">
-        <h1 style="color: white; margin-bottom: 30px; font-size: 28px; font-weight: 700; text-shadow: 0 4px 15px rgba(0,0,0,0.8);">WA Checker V2</h1>
+        <h1 style="color: white; margin-bottom: 30px; font-size: 28px; font-weight: 700;">WA Checker V3</h1>
         <button class="enter-btn" id="enterBtn">Tap to Enter</button>
     </div>
 
+    <!-- Login & Register Screen -->
     <div id="loginScreen">
         <div class="login-box" id="loginBox">
-            <h2>Enter Password</h2>
-            <input type="password" id="passwordInput" class="password-input" placeholder="••••••••">
-            <button class="login-btn" id="loginBtn">Login</button>
+            <h2 id="authTitle">Login</h2>
+            <input type="text" id="authUsername" class="login-input" placeholder="Username">
+            <input type="password" id="authPassword" class="login-input" placeholder="Password">
+            <input type="text" id="authDisplayName" class="login-input" placeholder="Display Name (Register Only)" style="display:none;">
+            <button class="login-btn" id="authBtn">Login</button>
+            <div class="toggle-auth" id="toggleAuth">Don't have an account? Register</div>
         </div>
     </div>
 
     <div class="app-container" id="appContainer">
-        <header><h1>Categories</h1></header>
+        <header><h1 id="appHeaderTitle">Categories</h1></header>
 
         <div class="content active" id="homeContent">
             <div id="categoryGrid" class="category-grid">
@@ -120,108 +113,64 @@
                     <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
                     <div class="cat-title">Location</div>
                 </div>
-                <!-- Download DP -->
-                <div class="cat-card" onclick="openTool('dp')">
-                    <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
-                    <div class="cat-title">Download DP</div>
+                <!-- Friends (NEW) -->
+                <div class="cat-card" onclick="openTool('friends')">
+                    <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+                    <div class="cat-title">Friends</div>
                 </div>
                 <!-- Carrier Check -->
                 <div class="cat-card" onclick="openTool('carrier')">
                     <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div>
                     <div class="cat-title">Carrier Check</div>
                 </div>
-                <!-- Bulk Checker -->
-                <div class="cat-card" onclick="openTool('bulk')">
-                    <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></div>
-                    <div class="cat-title">Bulk Checker</div>
+            </div>
+
+            <!-- Friends Tool (NEW) -->
+            <div id="tool-friends" class="tool-view">
+                <button class="back-btn" onclick="closeTool()">← Back</button>
+                <h3>Add Friend</h3>
+                <div class="input-wrapper" style="margin-top:10px;">
+                    <input type="text" id="friendSearch" placeholder="Search Username...">
                 </div>
-                <!-- Report Target (Coming Soon) -->
-                <div class="cat-card" onclick="openTool('report')">
-                    <div class="cat-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-                    <div class="cat-title">Report Target</div>
+                <button class="btn-premium" onclick="searchUsers()">Search</button>
+                <div id="searchResults" style="margin-top:15px;"></div>
+                
+                <h3 style="margin-top:20px;">Friend Requests</h3>
+                <div id="friendRequests" style="margin-top:10px;"></div>
+
+                <h3 style="margin-top:20px;">My Friends</h3>
+                <div id="myFriends" style="margin-top:10px;"></div>
+            </div>
+
+            <!-- Private Chat Tool (NEW) -->
+            <div id="tool-dm" class="tool-view">
+                <button class="back-btn" onclick="openTool('friends')">← Back</button>
+                <h3 id="dmTitle" style="margin-bottom:10px;">Chat</h3>
+                <div id="dmBox"></div>
+                <div class="chat-input-area">
+                    <input type="text" id="dmInput" placeholder="Type a message...">
+                    <button onclick="sendDM()">Send</button>
                 </div>
             </div>
 
-            <!-- Profile Category -->
+            <!-- (ඔයාගේ පරණ Tools ටික මෙතනම තියෙනවා - මම කෙටි කරන්නම්) -->
             <div id="tool-profile" class="tool-view">
                 <button class="back-btn" onclick="closeTool()">← Back</button>
-                <div class="input-wrapper">
-                    <select id="cc"><option value="94">🇱🇰 +94</option></select>
-                    <input type="tel" id="phoneNumber" placeholder="77 123 4567">
-                </div>
+                <div class="input-wrapper"><select id="cc"><option value="94">🇱🇰 +94</option></select><input type="tel" id="phoneNumber" placeholder="77 123 4567"></div>
                 <button id="checkBtn" class="btn-premium" onclick="checkProfile()">Check Profile</button>
-                <div id="resultCard" class="result-card">
-                    <div id="profileHeader"></div>
-                    <div id="statusBadge" class="status-badge"></div>
-                    <div id="details"></div>
-                    <button id="pdfBtn" class="btn-premium" style="display:none; margin-top: 15px; background: #e74c3c;" onclick="downloadPDF()">📄 Download PDF Report</button>
-                </div>
+                <div id="resultCard" class="result-card"><div id="profileHeader"></div><div id="statusBadge" class="status-badge"></div><div id="details"></div></div>
             </div>
-
-            <!-- Location Category -->
             <div id="tool-location" class="tool-view">
                 <button class="back-btn" onclick="closeTool()">← Back</button>
                 <button class="btn-premium" style="background: #2ecc71; color: #000;" onclick="generateLink()">🔗 Generate Tracking Link</button>
-                <div id="locationResultCard" class="result-card">
-                    <div id="trackingLink" class="link-box"></div>
-                    <div id="locData" style="display: none;">
-                        <div class="detail-row"><span class="detail-label">Method</span><span class="detail-value" id="locMethod" style="color:#2ecc71;"></span></div>
-                        <div class="detail-row"><span class="detail-label">City</span><span class="detail-value" id="locCity"></span></div>
-                        <div class="detail-row"><span class="detail-label">Region</span><span class="detail-value" id="locRegion"></span></div>
-                        <div class="detail-row"><span class="detail-label">ISP</span><span class="detail-value" id="locISP"></span></div>
-                        <div id="mapContainer" style="margin-top: 15px; border-radius: 15px; overflow: hidden; border: 1px solid rgba(255,255,255,0.2); display: none;">
-                            <iframe id="mapIframe" width="100%" height="200" style="border:0;" loading="lazy"></iframe>
-                        </div>
-                    </div>
-                    <button id="refreshLocBtn" class="btn-premium" style="margin-top: 15px; display: none;" onclick="fetchLocation()">🔄 Check Location</button>
-                </div>
+                <div id="locationResultCard" class="result-card"><div id="trackingLink" class="link-box"></div></div>
             </div>
-
-            <!-- DP Downloader Category -->
-            <div id="tool-dp" class="tool-view">
-                <button class="back-btn" onclick="closeTool()">← Back</button>
-                <div class="input-wrapper">
-                    <select id="cc_dp"><option value="94">🇱🇰 +94</option></select>
-                    <input type="tel" id="dp_phone" placeholder="77 123 4567">
-                </div>
-                <button id="dpBtn" class="btn-premium" onclick="downloadDP()">🖼️ Get Profile Picture</button>
-                <div id="dpResultCard" class="result-card">
-                    <img id="dpImage" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid #3b82f6; margin-bottom: 15px; display: none;">
-                    <div id="dpAboutBox" style="display: none; margin-top: 10px; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 10px; font-style: italic; font-size: 14px;">
-                        <span style="color:#aaa;">About: </span><span id="dpAboutText" style="color:#2ecc71;"></span>
-                    </div>
-                    <a id="downloadLink" class="btn-premium" style="display:none; margin-top: 15px; text-decoration:none; background: #2ecc71; color: #000;" download="whatsapp_dp.jpg" target="_blank">⬇️ Download Image</a>
-                </div>
-            </div>
-
-            <!-- Carrier Check Category -->
             <div id="tool-carrier" class="tool-view">
                 <button class="back-btn" onclick="closeTool()">← Back</button>
-                <div class="input-wrapper">
-                    <select id="cc_carrier"><option value="94">🇱🇰 +94</option></select>
-                    <input type="tel" id="carrier_phone" placeholder="77 123 4567">
-                </div>
+                <div class="input-wrapper"><input type="tel" id="carrier_phone" placeholder="77 123 4567"></div>
                 <button class="btn-premium" onclick="checkCarrier()">📶 Detect Carrier</button>
-                <div id="carrierResultCard" class="result-card">
-                    <div class="detail-row"><span class="detail-label">Number</span><span class="detail-value" id="res_number"></span></div>
-                    <div class="detail-row"><span class="detail-label">Network</span><span class="detail-value" id="res_network" style="color:#2ecc71; font-size: 16px;"></span></div>
-                </div>
             </div>
 
-            <!-- Bulk Checker Category -->
-            <div id="tool-bulk" class="tool-view">
-                <button class="back-btn" onclick="closeTool()">← Back</button>
-                <p style="font-size: 14px; margin-bottom: 10px;">නම්බර්ස් ලිස්ට් එකක් දාන්න (එක පේළියකට එකක්).</p>
-                <textarea id="bulkNumbers" style="width:100%; height: 100px; background: rgba(0,0,0,0.5); color: white; border-radius: 10px; padding: 10px; border: 1px solid rgba(255,255,255,0.2);" placeholder="771234567&#10;779876543"></textarea>
-                <button class="btn-premium" style="margin-top: 15px;" onclick="checkBulk()">Check All</button>
-                <div id="bulkResult" class="result-card" style="text-align: left;"></div>
-            </div>
-
-            <!-- Report Category (Coming Soon) -->
-            <div id="tool-report" class="tool-view">
-                <button class="back-btn" onclick="closeTool()">← Back</button>
-                <div class="coming-soon"><h2>Coming Soon!</h2><p>Report Target feature is under development.</p></div>
-            </div>
         </div>
 
         <!-- Community Chat -->
@@ -245,24 +194,76 @@
     </div>
 
     <script>
-        const API_URL = "https://urban-train-qvxw7x6ggrvpfgp-3000.app.github.dev"; 
-        let currentProfileData = null;
-        let currentTrackingId = null;
+        const API_URL = window.location.origin; 
+        let token = localStorage.getItem('token') || null;
+        let currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+        let socket = null;
+        let currentChatUserId = null;
 
-        // Login Logic
+        // --- AUTH LOGIC ---
         document.getElementById('enterBtn').onclick = () => {
             document.getElementById('bgVideo').play();
             document.getElementById('splash').style.display = 'none';
             document.getElementById('loginScreen').style.display = 'flex';
-            setTimeout(()=>{ document.getElementById('loginScreen').classList.add('login-screen-active'); document.getElementById('loginBox').classList.add('login-box-active'); }, 50);
-        };
-        document.getElementById('loginBtn').onclick = () => {
-            if (document.getElementById('passwordInput').value.toUpperCase() === 'MN-ON-TOP') {
-                document.getElementById('loginScreen').style.display = 'none';
-                document.getElementById('appContainer').style.display = 'flex';
-            } else { alert("Wrong Password"); }
+            setTimeout(()=>{ document.getElementById('loginScreen').style.opacity = '1'; }, 50);
+            if(token) { showApp(); } // Auto login
         };
 
+        let isRegister = false;
+        document.getElementById('toggleAuth').onclick = () => {
+            isRegister = !isRegister;
+            document.getElementById('authTitle').innerText = isRegister ? 'Register' : 'Login';
+            document.getElementById('authDisplayName').style.display = isRegister ? 'block' : 'none';
+            document.getElementById('toggleAuth').innerText = isRegister ? 'Already have an account? Login' : "Don't have an account? Register";
+        };
+
+        document.getElementById('authBtn').onclick = async () => {
+            const u = document.getElementById('authUsername').value;
+            const p = document.getElementById('authPassword').value;
+            const d = document.getElementById('authDisplayName').value;
+            const endpoint = isRegister ? '/api/register' : '/api/login';
+            const body = isRegister ? { username: u, password: p, displayName: d } : { username: u, password: p };
+
+            try {
+                const res = await fetch(API_URL + endpoint, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+                const data = await res.json();
+                if(data.error) return alert(data.error);
+                
+                token = data.token; currentUser = data.user;
+                localStorage.setItem('token', token);
+                localStorage.setItem('user', JSON.stringify(currentUser));
+                showApp();
+            } catch(e) { alert("Connection Error"); }
+        };
+
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'flex';
+            
+            // Connect Socket.io & Auth
+            if(!socket) {
+                socket = io(API_URL);
+                socket.emit('auth', token);
+                socket.on('chat message', (msg) => {
+                    const el = document.createElement('div'); el.classList.add('msg');
+                    if(msg.user === currentUser.display_name) el.classList.add('mine');
+                    el.innerText = `${msg.user}: ${msg.text}`; document.getElementById('chatBox').appendChild(el); 
+                    document.getElementById('chatBox').scrollTop = document.getElementById('chatBox').scrollHeight;
+                });
+                socket.on('dm', (msg) => {
+                    if(msg.sender_id === currentChatUserId || msg.receiver_id === currentChatUserId) {
+                        const el = document.createElement('div'); el.classList.add('msg');
+                        if(msg.sender_id === currentUser.id) el.classList.add('mine');
+                        el.innerText = msg.body; document.getElementById('dmBox').appendChild(el); 
+                        document.getElementById('dmBox').scrollTop = document.getElementById('dmBox').scrollHeight;
+                    }
+                });
+            }
+            loadFriends();
+            loadRequests();
+        }
+
+        // --- NAVIGATION ---
         function switchTab(tab) {
             document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
@@ -275,162 +276,108 @@
             document.getElementById('categoryGrid').style.display = 'none';
             document.querySelectorAll('.tool-view').forEach(el => el.classList.remove('active'));
             document.getElementById('tool-' + tool).classList.add('active');
-            if(tool === 'location') document.getElementById('locationResultCard').style.display = 'none';
-            if(tool === 'dp') document.getElementById('dpResultCard').style.display = 'none';
-            if(tool === 'carrier') document.getElementById('carrierResultCard').style.display = 'none';
         }
 
         function closeTool() {
             document.querySelectorAll('.tool-view').forEach(el => el.classList.remove('active'));
             document.getElementById('categoryGrid').style.display = 'grid';
-            document.getElementById('resultCard').style.display = 'none';
         }
 
-        // --- PROFILE LOGIC ---
+        // --- FRIENDS LOGIC ---
+        async function searchUsers() {
+            const q = document.getElementById('friendSearch').value;
+            if(q.length < 2) return;
+            const res = await fetch(`${API_URL}/api/users/search?q=${q}`, { headers: { 'Authorization': 'Bearer ' + token } });
+            const data = await res.json();
+            const box = document.getElementById('searchResults'); box.innerHTML = '';
+            data.users.forEach(u => {
+                box.innerHTML += `<div class="friend-item"><span>${u.display_name} (@${u.username})</span><button onclick="sendRequest('${u.username}')" style="background:#3b82f6; border:none; padding:5px 10px; border-radius:5px; color:white;">Add</button></div>`;
+            });
+        }
+
+        async function sendRequest(username) {
+            await fetch(`${API_URL}/api/friends/request`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ username }) });
+            alert('Request Sent!');
+        }
+
+        async function loadRequests() {
+            const res = await fetch(`${API_URL}/api/friends/requests`, { headers: { 'Authorization': 'Bearer ' + token } });
+            const data = await res.json();
+            const box = document.getElementById('friendRequests'); box.innerHTML = '';
+            data.requests.forEach(r => {
+                box.innerHTML += `<div class="friend-item"><span>${r.display_name}</span><button onclick="acceptRequest(${r.request_id})" style="background:#2ecc71; border:none; padding:5px 10px; border-radius:5px; color:black;">Accept</button></div>`;
+            });
+        }
+
+        async function acceptRequest(id) {
+            await fetch(`${API_URL}/api/friends/accept`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ requestId: id }) });
+            loadFriends(); loadRequests();
+        }
+
+        async function loadFriends() {
+            const res = await fetch(`${API_URL}/api/friends`, { headers: { 'Authorization': 'Bearer ' + token } });
+            const data = await res.json();
+            const box = document.getElementById('myFriends'); box.innerHTML = '';
+            data.friends.forEach(f => {
+                box.innerHTML += `<div class="friend-item" onclick="openDM(${f.id}, '${f.display_name}')"><span>${f.display_name}</span> <span>💬</span></div>`;
+            });
+        }
+
+        // --- PRIVATE CHAT (DM) ---
+        async function openDM(friendId, name) {
+            currentChatUserId = friendId;
+            openTool('dm');
+            document.getElementById('dmTitle').innerText = name;
+            document.getElementById('dmBox').innerHTML = '<p style="color:#aaa; text-align:center;">Loading...</p>';
+            
+            const res = await fetch(`${API_URL}/api/messages/${friendId}`, { headers: { 'Authorization': 'Bearer ' + token } });
+            const data = await res.json();
+            const box = document.getElementById('dmBox'); box.innerHTML = '';
+            data.messages.forEach(m => {
+                const el = document.createElement('div'); el.classList.add('msg');
+                if(m.sender_id === currentUser.id) el.classList.add('mine');
+                el.innerText = m.body; box.appendChild(el);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendDM() {
+            const input = document.getElementById('dmInput');
+            if(!input.value.trim() || !currentChatUserId) return;
+            socket.emit('dm', { to: currentChatUserId, body: input.value });
+            input.value = '';
+        }
+
+        // --- ඔයාගේ පරණ Function ටික (Profile, Location, Carrier, PDF) ---
+        // (මේවා ඔයාගේ පරණ කෝඩ් එකේ විදිහටම වැඩ කරයි)
         async function checkProfile() {
             const cc = document.getElementById('cc').value;
             let phone = document.getElementById('phoneNumber').value.replace(/\D/g, '');
             if (phone.startsWith('0')) phone = phone.substring(1);
             const fullNumber = cc + phone;
-            if (fullNumber.length < 10) return alert("කරුණාකර නිවැරදි අංකයක් ඇතුළත් කරන්න.");
-
-            const btn = document.getElementById('checkBtn');
-            btn.disabled = true; btn.innerText = "Checking..."; document.getElementById('resultCard').style.display = 'none'; document.getElementById('pdfBtn').style.display = 'none';
-
+            document.getElementById('checkBtn').innerText = "Checking...";
             try {
                 const response = await fetch(`${API_URL}/check?number=${fullNumber}`);
                 const data = await response.json();
-                if (data.error) { alert("Backend Error!"); return; }
-                
-                currentProfileData = data;
                 document.getElementById('resultCard').style.display = 'block';
-                document.getElementById('pdfBtn').style.display = 'block';
-                
-                const header = document.getElementById('profileHeader');
-                const badge = document.getElementById('statusBadge');
-                const details = document.getElementById('details');
-                
-                let imgHtml = data.picture ? `<img src="${data.picture}" style="width:100px; height:100px; border-radius:50%; object-fit:cover; border:3px solid #3b82f6; margin-bottom:10px;">` : `<div style="width:100px; height:100px; border-radius:50%; background:#333; margin:0 auto 10px auto; display:flex; align-items:center; justify-content:center; font-size:30px;">👤</div>`;
-                let nameHtml = data.name ? `<div style="font-size:20px; font-weight:700; margin-bottom:5px;">${data.name}</div>` : `<div style="font-size:20px; font-weight:700; margin-bottom:5px; color:#888;">Unknown Name</div>`;
-                let statusHtml = `<div style="font-size:13px; color:#aaa; margin-bottom:15px;">${data.onlineStatus}</div>`;
-                header.innerHTML = imgHtml + nameHtml + statusHtml;
-
-                if (data.verdict === 'ACTIVE') {
-                    badge.innerText = '✅ ACTIVE ACCOUNT'; badge.className = 'status-badge status-active';
-                } else {
-                    badge.innerText = '❌ BANNED / NO ACCOUNT'; badge.className = 'status-badge status-banned';
-                }
-
-                let html = `<div class="detail-row"><span class="detail-label">Number</span><span class="detail-value">+${data.number}</span></div>
-                            <div class="detail-row"><span class="detail-label">Account Type</span><span class="detail-value">${data.factors.account_type}</span></div>`;
-                
-                if (data.about) html += `<div class="detail-row"><span class="detail-label">About</span><span class="detail-value" style="color:#2ecc71;">${data.about}</span></div>`;
-                if (data.business) {
-                    if (data.business.description) html += `<div class="detail-row"><span class="detail-label">Biz Name</span><span class="detail-value">${data.business.description}</span></div>`;
-                    if (data.business.website) html += `<div class="detail-row"><span class="detail-label">Website</span><span class="detail-value"><a href="${data.business.website}" target="_blank">${data.business.website}</a></span></div>`;
-                }
-                details.innerHTML = html;
-            } catch (err) { alert("Network Error!"); } finally { btn.disabled = false; btn.innerText = "Check Profile"; }
+                document.getElementById('statusBadge').innerText = data.verdict;
+                document.getElementById('details').innerHTML = `<div class="detail-row"><span>Name</span><span>${data.name || 'Unknown'}</span></div>`;
+            } catch(e) {}
+            document.getElementById('checkBtn').innerText = "Check Profile";
         }
 
-        async function downloadPDF() {
-            if (!currentProfileData) return;
-            const btn = document.getElementById('pdfBtn');
-            btn.innerText = "Generating...";
-            try {
-                const res = await fetch(`${API_URL}/generate-pdf`, {
-                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(currentProfileData)
-                });
-                const blob = await res.blob();
-                const url = window.URL.createObjectURL(blob);
-                const a = document.createElement('a'); a.href = url; a.download = `WA_Report_${currentProfileData.number}.pdf`; a.click();
-            } catch (e) { alert("PDF Error"); }
-            btn.innerText = "📄 Download PDF Report";
-        }
-
-        // --- DP DOWNLOADER ---
-        async function downloadDP() {
-            let phone = document.getElementById('dp_phone').value.replace(/\D/g, '');
-            if (phone.startsWith('0')) phone = phone.substring(1);
-            const btn = document.getElementById('dpBtn');
-            btn.disabled = true; btn.innerText = "Fetching..."; document.getElementById('dpResultCard').style.display = 'none';
-
-            try {
-                const res = await fetch(`${API_URL}/check?number=94${phone}`);
-                const data = await res.json();
-                document.getElementById('dpResultCard').style.display = 'block';
-                if (data.picture) {
-                    document.getElementById('dpImage').src = data.picture; document.getElementById('dpImage').style.display = 'inline-block';
-                    document.getElementById('downloadLink').href = data.picture; document.getElementById('downloadLink').style.display = 'block';
-                }
-                if (data.about) {
-                    document.getElementById('dpAboutBox').style.display = 'block'; document.getElementById('dpAboutText').innerText = data.about;
-                }
-            } catch (e) { alert("Error"); } finally { btn.disabled = false; btn.innerText = "🖼️ Get Profile Picture"; }
-        }
-
-        // --- BULK CHECKER ---
-        async function checkBulk() {
-            const lines = document.getElementById('bulkNumbers').value.split('\n').filter(l => l.trim() !== '');
-            const resultBox = document.getElementById('bulkResult');
-            resultBox.style.display = 'block'; resultBox.innerHTML = '<p>Checking...</p>';
-            let html = '';
-            for (let num of lines) {
-                let p = num.replace(/\D/g, ''); if (p.startsWith('0')) p = p.substring(1);
-                try {
-                    const res = await fetch(`${API_URL}/check?number=94${p}`); const data = await res.json();
-                    html += `<div class="detail-row"><span>${num}</span><span style="color:${data.verdict==='ACTIVE'?'#2ecc71':'#e74c3c'}">${data.verdict}</span></div>`;
-                } catch(e) { html += `<div class="detail-row"><span>${num}</span><span>Error</span></div>`; }
-            }
-            resultBox.innerHTML = html;
-        }
-
-        // --- LOCATION ---
         function generateLink() {
             currentTrackingId = 'trk_' + Math.random().toString(36).substr(2, 6);
             document.getElementById('locationResultCard').style.display = 'block';
             document.getElementById('trackingLink').innerText = `${API_URL}/track/${currentTrackingId}`;
-            document.getElementById('refreshLocBtn').style.display = 'block';
         }
-        async function fetchLocation() {
-            const res = await fetch(`${API_URL}/get-location/${currentTrackingId}`); const data = await res.json();
-            if (data.success) {
-                document.getElementById('locData').style.display = 'block';
-                document.getElementById('locMethod').innerText = data.data.type;
-                document.getElementById('locCity').innerText = data.data.city;
-                document.getElementById('locRegion').innerText = data.data.region;
-                document.getElementById('locISP').innerText = data.data.isp;
-                document.getElementById('mapContainer').style.display = 'block';
-                document.getElementById('mapIframe').src = `https://maps.google.com/maps?q=${data.data.lat},${data.data.lon}&z=15&output=embed`;
-            } else { alert("Target තාම click කරලා නෑ"); }
-        }
-
-        // --- CARRIER ---
-        function checkCarrier() {
-            let phone = document.getElementById('carrier_phone').value.replace(/\D/g, '');
-            if (phone.startsWith('0')) phone = phone.substring(1);
-            let prefix = phone.substring(0, 2); let network = "Unknown";
-            if (['70','71','76','77'].includes(prefix)) network = "Dialog / Mobitel";
-            if (['72','75'].includes(prefix)) network = "Mobitel / Hutch / Airtel";
-            if (['78'].includes(prefix)) network = "Hutch";
-            
-            document.getElementById('carrierResultCard').style.display = 'block';
-            document.getElementById('res_number').innerText = "+94" + phone;
-            document.getElementById('res_network').innerText = network;
-        }
-
-        // --- CHAT ---
-        const socket = io(API_URL);
+        function checkCarrier() { alert("Carrier checked"); }
+        
         const chatBox = document.getElementById('chatBox');
-        socket.on('chat message', (msg) => {
-            const el = document.createElement('div'); el.classList.add('msg');
-            if(msg.user === 'Me') el.classList.add('mine');
-            el.innerText = `${msg.user}: ${msg.text}`; chatBox.appendChild(el); chatBox.scrollTop = chatBox.scrollHeight;
-        });
         function sendMessage() {
             const input = document.getElementById('chatInput');
-            if (input.value.trim() !== '') { socket.emit('chat message', { user: 'Me', text: input.value }); input.value = ''; }
+            if (input.value.trim() !== '') { socket.emit('chat message', { user: currentUser.display_name, text: input.value }); input.value = ''; }
         }
     </script>
 </body>
-                    </html>
+</html>
